@@ -44,9 +44,9 @@ button:focus-visible{outline:3px solid var(--redt);outline-offset:2px}
 .rads button b{font-size:30px;font-weight:600}
 .rads button small{font-size:11px;font-weight:600;color:var(--mute)}
 .rads button[aria-pressed=true]{background:var(--hc);color:var(--hr);border-color:var(--hc);box-shadow:0 8px 18px -10px rgba(200,69,127,.6)}
-#xd{display:block;width:100%;height:100dvh;border:0;background:var(--bg)}
-body:not(.xd) #xd,#xd[hidden]{display:none}
-body.xd main,body.xd .rads{display:none}
+#xd,#sh{display:block;width:100%;height:100dvh;border:0;background:var(--bg)}
+body:not(.xd) #xd,#xd[hidden],body:not(.sh) #sh,#sh[hidden]{display:none}
+body.xd main,body.xd .rads,body.sh main,body.sh .rads{display:none}
 @media(max-width:700px){.area{display:flex}.area button{flex:1;justify-content:center;padding:4px 8px;font-size:14px;flex-direction:column;gap:0;line-height:1.2;text-align:center}.area button .kl{font-size:16px}}
 </style>
 <header class="hdr">
@@ -57,11 +57,13 @@ body.xd main,body.xd .rads{display:none}
     <div class="area sw" role="group" aria-label="Khu học">
       <button data-app="bt" aria-pressed="true"><span class="kl">部首</span>Luyện viết bộ thủ</button>
       <button data-app="xd" aria-pressed="false"><span class="kl">现代汉语</span>Giáo trình Xiandai</button>
+      <button data-app="sh" aria-pressed="false"><span class="kl">跟读</span>Shadowing</button>
     </div>
     <div class="rads" id="rads" role="toolbar" aria-label="Chọn bộ thủ"></div>
   </div>
 </header>
 <iframe id="xd" title="Ôn tập 现代汉语" hidden></iframe>
+<iframe id="sh" title="Luyện shadowing" allow="microphone; autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen hidden></iframe>
 <style>
 #bk{max-width:min(560px,94vw)}
 #bk .in{padding:20px 22px 22px}
@@ -74,7 +76,7 @@ body.xd main,body.xd .rads{display:none}
 </style>
 <dialog id="bk"><div class="in">
   <div class="dh" style="padding:0"><h2>Sao lưu &amp; khôi phục</h2><button class="x" id="bkX" aria-label="Đóng">×</button></div>
-  <p>Gồm tiến độ lộ trình, kết quả tự kiểm tra, Sổ từ, các bộ đã chọn và tiến độ, mục đánh sao của giáo trình 现代汉语.</p>
+  <p>Gồm tiến độ lộ trình, kết quả tự kiểm tra, Sổ từ, các bộ đã chọn và tiến độ, mục đánh sao của giáo trình 现代汉语, danh sách video và các câu đã cắt ở phần Shadowing.</p>
   <p id="bkLast"></p>
   <h3>Sao lưu</h3>
   <div class="row"><button class="btn" id="bkDl">Tải file sao lưu</button><button class="btn g" id="bkCp">Sao chép dữ liệu</button></div>
@@ -378,7 +380,7 @@ const loadStrokes=()=>S?Promise.resolve(S):fetch('strokes.json').then(r=>r.json(
 fetch('data.json').then(r=>r.json()).then(j=>{D=j;
   $('#rads').innerHTML=D.map((r,i)=>`<button aria-pressed="false" data-i="${i}" title="${esc(r.name)}"><b class="zh">${esc(r.r)}</b><small>${esc(r.hv)}</small></button>`).join('');
   const h=location.hash.match(/^#bo-(\d+)$/);
-  if(location.hash==='#xiandai')app('xd');
+  if(location.hash==='#xiandai')app('xd');if(location.hash==='#shadowing')app('sh');
   const nn=nextNew();pick(h?Math.min(19,Math.max(0,+h[1]-1)):(nn<0?0:nn));
 });
 
@@ -388,7 +390,7 @@ function pick(i){cur=i;
   $('#bigR').textContent=r.r;
   $('#rName').textContent=r.name;
   $('#rMean').textContent=`Âm Hán Việt: ${r.hv} · Nghĩa gốc: ${r.mean}`;
-  if(!document.body.classList.contains('xd')&&location.hash!=='#bo-'+(i+1))history.replaceState(null,'','#bo-'+(i+1));
+  if(!document.body.classList.contains('xd')&&!document.body.classList.contains('sh')&&location.hash!=='#bo-'+(i+1))history.replaceState(null,'','#bo-'+(i+1));
   tq=null;render();
 }
 function stats(){const ws=D[cur].w;
@@ -404,14 +406,16 @@ function render(){if(tab==='today'&&D.length){const nn=nextNew();if(nn>=0&&nn!==
   if(tab==='today')today();if(tab==='vocab')vocab();if(tab==='mine')mine();if(tab==='test')test();if(tab==='read')read();if(tab==='wrong')wrong();
 }
 {const C=['学','字','写','汉','部','笔','画','记'],cols=['#c8457f','#3a78b0','#d97aa5','#5b9bd5'];let h='';for(let i=0;i<9;i++){const sz=34+Math.random()*30;h+=`<i style="--x:${(i*11+Math.random()*8)|0}%;--s:${sz|0}px;--c:${cols[i%4]};--t:${(11+Math.random()*8).toFixed(1)}s;--d:${(-Math.random()*16).toFixed(1)}s">${C[i%C.length]}</i>`}$('#sky').innerHTML=h}
-function app(a){const x=a==='xd',f=$('#xd');document.body.classList.toggle('xd',x);
+function app(a){const FR={xd:['xiandai.html','#xiandai'],sh:['shadowing.html','#shadowing']};
+  document.body.classList.toggle('xd',a==='xd');document.body.classList.toggle('sh',a==='sh');
   document.querySelectorAll('.sw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.app===a));
-  if(x){if(!f.getAttribute('src'))f.src='xiandai.html';f.hidden=false;if(location.hash!=='#xiandai')history.replaceState(null,'','#xiandai')}
-  else{f.hidden=true;if(D.length&&location.hash!=='#bo-'+(cur+1))history.replaceState(null,'','#bo-'+(cur+1))}}
+  for(const k in FR){const f=$('#'+k);if(k===a){if(!f.getAttribute('src'))f.src=FR[k][0];f.hidden=false}else f.hidden=true}
+  if(FR[a]){if(location.hash!==FR[a][1])history.replaceState(null,'',FR[a][1])}
+  else if(D.length&&location.hash!=='#bo-'+(cur+1))history.replaceState(null,'','#bo-'+(cur+1))}
 $('.sw').onclick=e=>{const b=e.target.closest('button');if(b)app(b.dataset.app)};
 $('.tabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;render()}};
 $('#rads').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(tab==='today')tab='vocab';pick(+b.dataset.i)};
-addEventListener('hashchange',()=>{if(location.hash==='#xiandai'){app('xd');return}if(document.body.classList.contains('xd'))app('bt');const h=location.hash.match(/^#bo-(\d+)$/);if(h&&+h[1]-1!==cur)pick(Math.min(19,+h[1]-1))});
+addEventListener('hashchange',()=>{if(location.hash==='#xiandai'){app('xd');return}if(location.hash==='#shadowing'){app('sh');return}if(document.body.classList.contains('xd')||document.body.classList.contains('sh'))app('bt');const h=location.hash.match(/^#bo-(\d+)$/);if(h&&+h[1]-1!==cur)pick(Math.min(19,+h[1]-1))});
 
 function vocab(){
   lvF('#fV',lvV,v=>{lvV=v;vocab()});
@@ -697,7 +701,7 @@ const tmo=setTimeout(()=>{if(!rdy.p)$('#syncNote').textContent='Chưa kết nố
 
 
 // ================= backup =================
-{const PFX=['botu-luyenviet-v1','xdhy-'],LK='goctuhoc-lastbackup';
+{const PFX=['botu-luyenviet-v1','xdhy-','shadow-'],LK='goctuhoc-lastbackup';
  const dump=()=>{const d={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(PFX.some(p=>k.startsWith(p)))d[k]=localStorage.getItem(k)}}catch(e){}
    return JSON.stringify({app:'goc-tu-hoc',v:1,at:new Date().toISOString(),data:d})};
  const stamp=()=>{try{localStorage.setItem(LK,new Date().toLocaleString('vi-VN'))}catch(e){};showLast()};
