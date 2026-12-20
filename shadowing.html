@@ -36,7 +36,14 @@ h2{font-family:"Be Vietnam Pro","Noto Sans",sans-serif;font-size:clamp(24px,3.4v
 .msg{min-height:22px;font-size:14px;font-weight:600;color:var(--redt);margin:2px 4px 10px}
 .today{display:flex;gap:22px;flex-wrap:wrap;font-size:14px;color:var(--mute)}
 .today b{display:block;font-size:26px;color:var(--ink);line-height:1.2}
-.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin-top:8px}
+.lib{margin-top:8px;display:flex;flex-direction:column;gap:14px}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;padding-top:12px}
+.grp summary{display:flex;align-items:center;gap:12px;flex-wrap:wrap;cursor:pointer;list-style:none;padding:10px 16px;border-radius:16px;background:var(--soft)}
+.grp summary::-webkit-details-marker{display:none}
+.grp summary::before{content:"▸";color:var(--redt);font-weight:700;transition:transform .15s}
+.grp[open] summary::before{transform:rotate(90deg)}
+.gt{font-family:"Be Vietnam Pro",sans-serif;font-weight:800;font-size:17px}
+.gm{color:var(--mute);font-size:14px;flex:1}
 .vc{position:relative;border:1.5px solid var(--line);border-radius:20px;overflow:hidden;background:var(--card)}
 .vo{display:flex;flex-direction:column;text-align:left;padding:0;border:0;background:none;width:100%}
 .vc:hover{border-color:var(--red)}
@@ -112,7 +119,7 @@ kbd{font:600 12px ui-monospace,monospace;border:1px solid var(--line);border-bot
     <div class="today" id="today"></div>
   </div>
   <div class="add">
-    <input id="url" type="url" inputmode="url" placeholder="Dán link YouTube, ví dụ https://www.youtube.com/watch?v=..." aria-label="Link YouTube">
+    <input id="url" type="url" inputmode="url" placeholder="Dán link video hoặc link playlist YouTube" aria-label="Link YouTube">
     <button class="btn" id="addB">Thêm video</button>
   </div>
   <div class="msg" id="msg" role="status"></div>
@@ -204,12 +211,15 @@ const O=DB.opt;
 
 // ---------- link YouTube ----------
 function parseYT(u){u=(u||'').trim();if(/^[\w-]{11}$/.test(u))return{id:u,t:0};
+  if(/^(PL|UU|OL|FL|RD)[\w-]{10,}$/.test(u))return{list:u};
   let url;try{url=new URL(u.startsWith('http')?u:'https://'+u)}catch(e){return null}
   const h=url.hostname.replace(/^www\.|^m\.|^music\./,'');let id=null;
   if(h==='youtu.be')id=url.pathname.slice(1,12);
   else if(h.endsWith('youtube.com')||h.endsWith('youtube-nocookie.com')){
     id=url.searchParams.get('v');
     if(!id){const m=url.pathname.match(/\/(?:embed|shorts|live|v)\/([\w-]{11})/);if(m)id=m[1]}}
+  const list=url.searchParams.get('list');
+  if(!id&&list&&/^[\w-]{10,}$/.test(list))return{list};
   if(!id||!/^[\w-]{11}$/.test(id))return null;
   const tt=url.searchParams.get('t')||url.searchParams.get('start')||'';let t=0;
   const m=String(tt).match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/);if(m)t=(+m[1]||0)*3600+(+m[2]||0)*60+(+m[3]||0);
@@ -220,23 +230,51 @@ const streak=()=>{let n=0,d=new Date();if(!DB.log[dayKey(d)])d.setDate(d.getDate
 function lib(){
   const td=DB.log[dayKey()]||0,tot=Object.values(DB.log).reduce((a,b)=>a+b,0);
   $('#today').innerHTML=`<div><b>${td}</b>lượt nhại hôm nay</div><div><b>${streak()}</b>ngày liên tiếp</div><div><b>${tot}</b>lượt tất cả</div>`;
-  $('#lib').innerHTML=DB.videos.length?DB.videos.map((v,i)=>`<div class="vc"><button class="vo" data-i="${i}">
+  const card=(v,i)=>`<div class="vc"><button class="vo" data-i="${i}">
       <img src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" alt="" loading="lazy">
       <div class="in"><div class="t">${esc(v.title||'Video '+v.id)}</div>
       <div class="m">${v.segs.length} câu · ${v.reps||0} lượt nhại${v.last?' · luyện '+esc(v.last.split('-').reverse().join('/')):''}</div></div></button>
-      <button class="del" data-d="${i}" aria-label="Xoá video" title="Xoá video">×</button></div>`).join('')
-    :'<div class="empty" style="grid-column:1/-1">Chưa có video nào. Dán link YouTube ở trên để bắt đầu. Video có người nói rõ ràng, có phụ đề tiếng Trung sẽ dễ luyện hơn.</div>';
+      <button class="del" data-d="${i}" aria-label="Xoá video" title="Xoá video">×</button></div>`;
+  const all=DB.videos.map((v,i)=>[v,i]),loose=all.filter(([v])=>!v.pl),PL=DB.pls||{};
+  const groups=Object.keys(PL).map(k=>[k,all.filter(([v])=>v.pl===k)]).filter(g=>g[1].length);
+  const sec=(head,items,key)=>{const done=items.filter(([v])=>v.reps).length;return `<details class="grp" open${key?` data-pl="${esc(key)}"`:''}><summary><span class="gt">${head}</span><span class="gm">${items.length} video${key?` · đã luyện ${done}`:''}</span>${key?`<a class="hint" href="https://www.youtube.com/playlist?list=${esc(key)}" target="_blank" rel="noopener">YouTube ↗</a><button class="chip" data-dp="${esc(key)}">Xoá playlist</button>`:''}</summary><div class="lgrid">${items.map(([v,i])=>card(v,i)).join('')}</div></details>`};
+  $('#lib').innerHTML=DB.videos.length?groups.map(([k,it])=>sec('📂 '+esc(PL[k].title||'Playlist'),it,k)).join('')+(loose.length?sec(groups.length?'Video lẻ':'Video của mình',loose):'')
+    :'<div class="empty">Chưa có video nào. Dán link YouTube ở trên để bắt đầu. Video có người nói rõ ràng, có phụ đề tiếng Trung sẽ dễ luyện hơn.</div>';
 }
 $('#addB').onclick=()=>{const p=parseYT($('#url').value);const msg=t=>$('#msg').textContent=t;
-  if(!p){msg('Link này không giống link YouTube. Thử dán lại link video (youtube.com/watch?v=… hoặc youtu.be/…).');return}
+  if(!p){msg('Link này không giống link YouTube. Thử dán lại link video (youtube.com/watch?v=…, youtu.be/…) hoặc link playlist (youtube.com/playlist?list=…).');return}
+  if(p.list){$('#url').value='';importPL(p.list);return}
   let i=DB.videos.findIndex(v=>v.id===p.id);
   if(i<0){DB.videos.unshift({id:p.id,title:'',segs:[],script:'',reps:0,last:'',start:p.t});i=0;save();msg('')}
   else msg('Video này đã có trong thư viện, mở lại cho bạn.');
   $('#url').value='';openV(i)};
 $('#url').onkeydown=e=>{if(e.key==='Enter')$('#addB').click()};
-$('#lib').onclick=e=>{const d=e.target.closest('[data-d]');
+$('#lib').onclick=e=>{const dp=e.target.closest('[data-dp]');
+  if(dp){e.preventDefault();const k=dp.dataset.dp,n=DB.videos.filter(v=>v.pl===k).length;if(confirm(`Xoá playlist “${DB.pls[k]?.title||k}” cùng ${n} video và các câu đã cắt trong đó?`)){DB.videos=DB.videos.filter(v=>v.pl!==k);delete DB.pls[k];save();lib()}return}
+  const d=e.target.closest('[data-d]');
   if(d){const v=DB.videos[+d.dataset.d];if(confirm(`Xoá “${v.title||v.id}” và ${v.segs.length} câu đã cắt?`)){DB.videos.splice(+d.dataset.d,1);save();lib()}return}
   const b=e.target.closest('[data-i]');if(b)openV(+b.dataset.i)};
+
+// ---------- nhập playlist ----------
+const oembed=u=>fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent(u)).then(r=>r.ok?r.json():null).catch(()=>null);
+function importPL(list){const msg=t=>$('#msg').textContent=t;DB.pls=DB.pls||{};
+  msg('Đang đọc danh sách video trong playlist…');$('#addB').disabled=true;
+  const go=()=>{const box=document.createElement('div');box.style.cssText='position:absolute;left:-9999px;width:320px;height:180px';const inner=document.createElement('div');box.appendChild(inner);document.body.appendChild(box);
+    let tries=0,fin=false;const end=()=>{fin=true;try{pp.destroy()}catch(e){}box.remove();$('#addB').disabled=false};
+    const pp=new YT.Player(inner,{host:'https://www.youtube-nocookie.com',playerVars:{listType:'playlist',list,origin:location.origin},
+      events:{onReady:()=>{const poll=()=>{if(fin)return;const ids=pp.getPlaylist?.();
+          if(ids&&ids.length){end();add(ids)}else if(++tries<40)setTimeout(poll,250);else{end();msg('Không đọc được playlist. Có thể playlist đang để riêng tư, hãy chuyển sang Công khai hoặc Không công khai rồi thử lại.')}};poll()},
+        onError:()=>{if(!fin){end();msg('Không đọc được playlist này. Kiểm tra lại link hoặc quyền xem của playlist.')}}}})};
+  const add=async ids=>{const have=new Set(DB.videos.map(v=>v.id));let n=0;
+    if(!DB.pls[list])DB.pls[list]={title:'',at:dayKey()};
+    ids.forEach(id=>{if(!have.has(id)){DB.videos.push({id,title:'',segs:[],script:'',reps:0,last:'',start:0,pl:list});n++}});
+    save();lib();msg(n?`Đã thêm ${n} video từ playlist. Đang lấy tên video…`:'Các video trong playlist này đã có sẵn trong thư viện.');
+    const pt=await oembed('https://www.youtube.com/playlist?list='+list);if(pt?.title&&!DB.pls[list].title)DB.pls[list].title=pt.title;
+    const need=DB.videos.filter(v=>v.pl===list&&!v.title);
+    for(let i=0;i<need.length;i+=6)await Promise.all(need.slice(i,i+6).map(async v=>{const o=await oembed('https://www.youtube.com/watch?v='+v.id);if(o?.title)v.title=o.title;if(!DB.pls[list].title&&o?.author_name)DB.pls[list].title='Playlist của '+o.author_name}));
+    save();lib();if(n)msg(`Đã thêm ${n} video từ playlist.`)};
+  whenYT(go)}
+function whenYT(f){if(apiReady)f();else{const prev=pending;pending=prev?()=>{prev();f()}:f}}
 
 // ---------- trình phát ----------
 let P=null,V=null,apiReady=false,pending=null,sel=0;
@@ -254,7 +292,7 @@ function openV(i){V=DB.videos[i];sel=0;stop();
       playerVars:{playsinline:1,rel:0,modestbranding:1,cc_load_policy:0,start:V.start||0,origin:location.origin},
       events:{onReady:()=>{P.setPlaybackRate(O.rate);title()},onStateChange:st,
         onError:e=>{const m={2:'Link video không hợp lệ.',5:'Trình duyệt không phát được video này.',100:'Video đã bị xoá hoặc để riêng tư.',101:'Chủ video không cho phát ở trang khác. Hãy chọn video khác.',150:'Chủ video không cho phát ở trang khác. Hãy chọn video khác.'}[e.data]||'Không phát được video.';say(m,false,true)}}})};
-  apiReady?mk():pending=mk;
+  whenYT(mk);
   scrollTo({top:0});
 }
 function title(){try{const t=P.getVideoData?.().title;if(t&&V&&!V.title){V.title=t;save()}if(V)$('#vTitle').textContent=V.title||t||'Video'}catch(e){}}
