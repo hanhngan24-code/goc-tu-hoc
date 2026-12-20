@@ -1,0 +1,10 @@
+# Góc tự học tiếng Trung
+
+Trang tự học cá nhân gồm hai phần:
+
+- **Luyện viết bộ thủ**: 20 bộ thủ × 15 từ, thứ tự nét, tự kiểm tra, đoạn văn, sổ từ chưa biết, lộ trình học và lịch ôn.
+- **Giáo trình 现代汉语 (Xiandai)**: sơ đồ tư duy, bài học, flashcard, trắc nghiệm.
+
+Tiến độ lưu trên trình duyệt; dùng nút **Sao lưu / Khôi phục** để chuyển sang máy khác.
+
+Trang tĩnh, không cần build: Netlify chỉ cần thư mục gốc (publish directory `.`).
