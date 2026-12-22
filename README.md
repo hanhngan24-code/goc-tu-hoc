@@ -1,8 +1,9 @@
 # Góc tự học tiếng Trung
 
-Trang tự học cá nhân gồm hai phần:
+Trang tự học cá nhân gồm các phần:
 
 - **Luyện viết bộ thủ**: 20 bộ thủ × 15 từ, thứ tự nét, tự kiểm tra, đoạn văn, sổ từ chưa biết, lộ trình học và lịch ôn, thẻ giới thiệu bộ (nghĩa, vị trí, chữ gốc, chữ ví dụ có phân tích cấu tạo), tab Cấu tạo chữ (bốn cách tạo chữ, họ chữ hình thanh, một gốc nhiều dạng) và tab Trò chơi (điền bộ còn thiếu, ghép chữ, cặp chữ dễ nhầm).
+- **HSK 1–4** (`hsk.html`, dữ liệu `hsk14.json`): 1.199 chữ / 3.181 từ HSK 3.0, học theo bộ thủ và theo cấp, mỗi ngày một nhóm chữ, tự kiểm tra viết. Nguồn: complete-hsk-vocabulary (MIT), Make Me a Hanzi, CVDICT (CC BY-SA 4.0).
 - **Giáo trình 现代汉语 (Xiandai)**: sơ đồ tư duy, bài học, flashcard, trắc nghiệm.
 - **Shadowing**: dán link YouTube, cắt video thành từng câu, luyện "nghe rồi nhại" hoặc "nói cùng lúc", chỉnh tốc độ, che phụ đề, thu âm giọng mình để so sánh.
 
