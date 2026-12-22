@@ -96,7 +96,7 @@ dialog::backdrop{background:rgba(40,20,30,.45)}
 </head>
 <body>
 <div class="wrap">
-  <h2><span class="kl" style="color:var(--red)">课文</span> Bài khoá HSK 4 · quyển thượng</h2>
+  <h2><span class="kl" style="color:var(--red)">课文</span> Bài khoá HSK 4 · đoạn văn</h2>
   <p class="sub" id="sum">Đang tải bài khoá…</p>
   <div class="bar"><i id="sumBar" style="width:0"></i></div>
   <div class="ls" id="ls"></div>
@@ -109,7 +109,7 @@ dialog::backdrop{background:rgba(40,20,30,.45)}
     <button class="chip" id="oStop" hidden>■ Dừng</button></div>
   <p class="hint" id="hint"></p>
   <div id="box"></div>
-  <p class="foot">Bài khoá chép từ giáo trình HSK标准教程 4（上）để Julia tự học, chỉ dùng riêng. Bản dịch tiếng Việt do Claude dịch. Pinyin tạo tự động rồi soát lại, nếu thấy chỗ nào lệch so với sách thì tin sách. Nghĩa từ: danh sách HSK 3.0 và CVDICT (CC BY-SA 4.0). Nét chữ: Hanzi Writer.</p>
+  <p class="foot">Bài 1–10: đoạn văn chép từ giáo trình HSK标准教程 4（上）để Julia tự học, chỉ dùng riêng. Bài 11–20: Claude tự viết theo chủ đề và ngữ pháp từng bài của quyển hạ, không phải nguyên văn sách. Bản dịch tiếng Việt do Claude dịch. Pinyin tạo tự động rồi soát lại, nếu thấy chỗ nào lệch so với sách thì tin sách. Nghĩa từ: danh sách HSK 3.0 và CVDICT (CC BY-SA 4.0). Nét chữ: Hanzi Writer.</p>
 </div>
 
 <dialog id="dlg"><div class="dlg">
@@ -144,19 +144,19 @@ function words(tk,MW){const mine=new Set(MW.map(m=>m.zh));
 
 function draw(){if(!B)return;
   const L=B.L,ids=new Set(L.flatMap((x,i)=>x.k.map((_,k)=>id(i,k)))),pv=Object.entries(S.pr).filter(([i])=>ids.has(i)).map(e=>e[1]),all=ids.size,rd=pv.filter(x=>x.r).length,dc=pv.filter(x=>x.c).length;
-  $('#sum').textContent=`10 bài · ${all} đoạn văn · đã đọc ${rd}/${all} · đã chép chính tả ${dc}/${all}`;
+  $('#sum').textContent=`${L.length} bài · ${all} đoạn văn · đã đọc ${rd}/${all} · đã chép chính tả ${dc}/${all}`;
   $('#sumBar').style.width=(rd/all*100)+'%';
-  $('#ls').innerHTML=L.map((x,i)=>`<button class="lc" data-l="${i}" aria-pressed="${i===S.l}"><small>Bài ${x.n}</small><span class="zh">${esc(x.t)}</span><span class="vt">${esc(x.tv)}</span>
+  $('#ls').innerHTML=L.map((x,i)=>`<button class="lc" data-l="${i}" aria-pressed="${i===S.l}"><small>Bài ${x.n}${x.k[0]&&x.k[0].own?' · tự viết':''}</small><span class="zh">${esc(x.t)}</span><span class="vt">${esc(x.tv)}</span>
     <span class="dots">${x.k.map((_,k)=>{const o=S.pr[id(i,k)]||{};return `<i class="${o.c?'c':o.r?'r':''}"></i>`}).join('')}</span></button>`).join('');
   const Ls=L[S.l];
-  $('#ks').innerHTML=Ls.k.map((T,k)=>{const o=S.pr[id(S.l,k)]||{};return `<button class="chip${o.r||o.c?' done':''}" data-k="${k}" aria-pressed="${k===S.k}">课文 ${T.k} · đoạn văn${o.c?' ✓✓':o.r?' ✓':''}</button>`}).join('');
+  $('#ks').innerHTML=Ls.k.map((T,k)=>{const o=S.pr[id(S.l,k)]||{};return `<button class="chip${o.r||o.c?' done':''}" data-k="${k}" aria-pressed="${k===S.k}">${T.own?'Đoạn '+(T.k-3)+' · tự viết':'课文 '+T.k+' · đoạn văn'}${o.c?' ✓✓':o.r?' ✓':''}</button>`}).join('');
   const T=Ls.k[S.k],MW=getMW(),o=S.pr[id(S.l,S.k)]||{};
   $('#hint').textContent=dict?'Nhìn pinyin (hoặc bấm 🔊 để nghe), viết cả câu ra giấy, rồi bấm vào câu để hiện chữ.':'Bấm vào một từ để xem nghĩa, thứ tự nét và lưu vào Sổ từ. Bấm 🔊 cạnh câu để nghe câu đó.';
   $('#box').className=(S.py?'':'noPy ')+(S.vi?'':'noVi ')+(dict?'dict':'');
   let body;
   if(T.d)body=T.ls.map((l,j)=>`<div class="dl"><div class="sp"><b>${esc(l.sp)}</b><i>${esc(l.spp)}</i></div><div class="line zh" data-s="${j}">${words(l.tk,MW)}</div><button class="say" data-s="${j}" aria-label="Nghe câu này">🔊</button><div class="lvi">${esc(l.vi)}</div></div>`).join('');
   else{let n=0;body=T.ps.map(p=>`<div class="pp">${p.map(s=>`<div class="ps"><div class="sent"><div class="line zh" data-s="${n}">${words(s,MW)}</div><button class="say" data-s="${n++}" aria-label="Nghe câu này">🔊</button></div></div>`).join('')}</div>`).join('')+`<div class="pvi">${T.pv.map(x=>`<p>${esc(x)}</p>`).join('')}</div>`}
-  $('#box').innerHTML=`<article class="pa"><h3><span class="zh">课文 ${T.k}</span>${T.t?`<span class="zh" style="color:inherit">${esc(T.t)}</span>`:`Bài ${Ls.n} · ${esc(Ls.t)}`}</h3>
+  $('#box').innerHTML=`<article class="pa"><h3><span class="zh">${T.own?'Đoạn '+(T.k-3):'课文 '+T.k}</span>${T.t?`<span class="zh" style="color:inherit">${esc(T.t)}</span>`:`Bài ${Ls.n} · ${esc(Ls.t)}`}</h3>
     ${T.t?`<div class="tp">${esc(T.tp)}</div><div class="tvi">${esc(T.tv)}</div>`:`<div class="tvi">${esc(Ls.tv)}</div>`}
     <div style="margin-top:8px">${body}</div>
     <div class="pnav"><button class="chip" id="pPrev">← Bài trước</button>
