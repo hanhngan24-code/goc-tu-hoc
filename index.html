@@ -845,6 +845,8 @@ let P={v:1,start:null,slow:14,pace:2,learned:{},rev:{},steps:{},log:{}};
 try{const v=JSON.parse(localStorage.getItem(PKEY)||'null');if(v)P={...P,...v}}catch(e){}
 if(!P.start)P.start=TODAY();
 const STEPS=[['Học 15 từ và xem thứ tự nét','vocab'],['Tự kiểm tra 15 từ của bộ','test'],['Đọc 2 đoạn văn','read'],['Chép chính tả 2 đoạn văn','read'],['Chơi đủ 3 trò chơi (mỗi trò 5 câu)','game']];
+// ngày Julia có học nhưng dữ liệu bị mất (14–19/12/2026)
+const MANDAYS=new Set(['2026-12-14','2026-12-15','2026-12-16','2026-12-17','2026-12-18','2026-12-19']);
 const GNEED=5,gProg=ni=>{const g=(P.games||{})[ni]||{};return ['fill','make','pair'].filter(k=>(g[k]||0)>=GNEED).length};
 
 // planned number of bộ finished by end of day k (k = 1 for the first day)
@@ -892,10 +894,10 @@ function today(){
   // calendar: 5 weeks ending this week (Mon-Sun)
   const d0=new Date();const dow=(d0.getDay()+6)%7;const end=addD(t,6-dow),beg=addD(end,-34);
   let cells=['T2','T3','T4','T5','T6','T7','CN'].map(x=>`<div class="wk">${x}</div>`);
-  for(let i=0;i<35;i++){const dd=addD(beg,i),L=P.log[dd];const lv=!L?0:(L.n?.length||L.r?.length)?2:1;
+  for(let i=0;i<35;i++){const dd=addD(beg,i),L=P.log[dd];const lv=MANDAYS.has(dd)?2:!L?0:(L.n?.length||L.r?.length)?2:1;
     cells.push(`<div class="${lv?'a'+lv:''} ${dd===t?'td':''}" title="${dd}">${pd(dd).getDate()}</div>`)}
   $('#tdCal').innerHTML=cells.join('');
-  let sk=0,x=P.log[t]?t:addD(t,-1);while(P.log[x]){sk++;x=addD(x,-1)}
+  const hasD=d=>!!P.log[d]||MANDAYS.has(d);let sk=0,x=hasD(t)?t:addD(t,-1);while(hasD(x)){sk++;x=addD(x,-1)}
   $('#tdStreak').textContent=sk?`chuỗi ${sk} ngày liên tiếp`:'';
   $('#cStart').value=P.start;$('#cSlow').value=P.slow;$('#cPace').value=P.pace;
 }
