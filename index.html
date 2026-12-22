@@ -555,6 +555,7 @@ const GM=[['fill','Điền bộ còn thiếu'],['make','Ghép chữ'],['pair','C
 function game(){if(!CT)return;
   $('#gMode').innerHTML=GM.map(([k,t])=>`<button class="chip" data-m="${k}" aria-pressed="${k===gm}">${t}</button>`).join('');
   $('#gScore').textContent=gN?`Đúng ${gOk}/${gN}`:'';
+  {const ni=nextNew();if(ni>=0){const g=(P.games||{})[ni]||{};$('#gMode').querySelectorAll('button').forEach(b=>{const n=Math.min(GNEED,g[b.dataset.m]||0);b.textContent=GM.find(x=>x[0]===b.dataset.m)[1]+(n>=GNEED?' ✓':` ${n}/${GNEED}`)})}}
   if(!gq)newQ();drawQ()}
 $('#gMode').onclick=e=>{const b=e.target.closest('button');if(b){gm=b.dataset.m;gq=null;gOk=gN=0;game()}};
 function pickMember(){const r=D[cur].r;const pool=[];CT.fam.forEach(f=>f.m.forEach(m=>pool.push({f,m})));
@@ -586,7 +587,10 @@ function drawQ(){const q=gq,B=$('#gBox');
     <div class="glab">Bộ thủ (chỉ nghĩa)</div>${btns(q.rOpts,o=>q.done?(o===m.r?'right':o===gSel.r?'wrong':''):'','r')}
     <div class="glab">Thanh phù (chỉ âm)</div>${btns(q.pOpts,o=>q.done?(o===f.p?'right':o===gSel.p?'wrong':''):'','p')}
     <div class="gres ${q.done?(ok?'ok':'no'):''}">${q.done?(ok?'✓ Đúng rồi!':`✗ Chưa đúng: ${m.r} + ${f.p} = ${m.zh}`):''}</div>${q.done?`<p class="gnote">Cùng họ ${f.p}: ${f.m.map(x=>x.zh+' '+x.py).join(' · ')}</p>`:''}${nx}`}
-function answer(ok){gq.done=true;gN++;if(ok)gOk++;if(!gLogged){gLogged=true;try{logT()}catch(e){}}$('#gScore').textContent=`Đúng ${gOk}/${gN}`;drawQ();$('#gNext')?.focus()}
+function answer(ok){gq.done=true;gN++;if(ok)gOk++;
+  {const ni=nextNew();if(ni>=0){P.games=P.games||{};const g=P.games[ni]=P.games[ni]||{};g[gm]=(g[gm]||0)+1;
+    if(gProg(ni)===3&&!(P.steps[ni]||[])[4]){const a=(P.steps[ni]||[]).slice();a[4]=true;P.steps[ni]=a;logDay('s',ni);setTimeout(()=>{const s=$('.gsc');if(s)s.textContent+=' · ✓ Xong bước chơi 3 trò của bộ '+D[ni].r},0)}
+    saveP()}}if(!gLogged){gLogged=true;try{logT()}catch(e){}}game();$('#gNext')?.focus()}
 $('#gBox').onclick=e=>{if(e.target.id==='gNext'){newQ();drawQ();return}
   const b=e.target.closest('button[data-o]');if(!b||gq.done)return;const key=b.parentElement.dataset.g;gSel[key]=b.dataset.o;
   if(gq.t==='pair')return answer(gSel.a===gq.p.a);
@@ -755,7 +759,8 @@ const OFF=[1,3,7,14];
 let P={v:1,start:null,slow:14,pace:2,learned:{},rev:{},steps:{},log:{}};
 try{const v=JSON.parse(localStorage.getItem(PKEY)||'null');if(v)P={...P,...v}}catch(e){}
 if(!P.start)P.start=TODAY();
-const STEPS=[['Học 15 từ và xem thứ tự nét','vocab'],['Tự kiểm tra 15 từ của bộ','test'],['Đọc 2 đoạn văn','read'],['Chép chính tả 2 đoạn văn','read']];
+const STEPS=[['Học 15 từ và xem thứ tự nét','vocab'],['Tự kiểm tra 15 từ của bộ','test'],['Đọc 2 đoạn văn','read'],['Chép chính tả 2 đoạn văn','read'],['Chơi đủ 3 trò chơi (mỗi trò 5 câu)','game']];
+const GNEED=5,gProg=ni=>{const g=(P.games||{})[ni]||{};return ['fill','make','pair'].filter(k=>(g[k]||0)>=GNEED).length};
 
 // planned number of bộ finished by end of day k (k = 1 for the first day)
 const planRaw=k=>{const sl=Math.max(0,+P.slow||0),pc=Math.max(1,+P.pace||1);return k<=sl?Math.floor(k/pc):Math.floor(sl/pc)+(k-sl)};
@@ -777,7 +782,7 @@ function today(){
     const k=diffD(P.start,t)+1,pc=k<=P.slow?P.pace:1;
     $('#tdNewSub').textContent=`Bộ ${ni+1}/20 · nhịp hiện tại ${pc} ngày/bộ`;
     $('#tdNew').innerHTML=`<div class="nb"><div class="z zh">${esc(r.r)}</div><div><h3>${esc(r.name)}</h3><p>Âm Hán Việt: ${esc(r.hv)} · ${esc(r.mean)}</p></div></div>
-    <div class="steps">${STEPS.map(([n,g],i)=>`<div class="step ${sp[i]?'done':''}"><input type="checkbox" id="sp${i}" data-i="${i}" ${sp[i]?'checked':''}><label for="sp${i}">${n}</label><button class="go" data-g="${g}" data-i="${i}">Mở</button></div>`).join('')}</div>
+    <div class="steps">${STEPS.map(([n,g],i)=>`<div class="step ${sp[i]?'done':''}"><input type="checkbox" id="sp${i}" data-i="${i}" ${sp[i]?'checked':''}><label for="sp${i}">${n}${i===4&&!sp[i]?` <small style="color:var(--mute)">· ${gProg(ni)}/3</small>`:''}</label><button class="go" data-g="${g}" data-i="${i}">Mở</button></div>`).join('')}</div>
     <button class="btn" id="finNew">✓ Mình đã học xong bộ ${esc(r.r)}</button>
     <p class="note">Học xong sớm hơn kế hoạch cũng được: bấm nút này là bộ được ghi vào lịch ôn và chuyển ngay sang bộ tiếp theo.</p>`;
   }
