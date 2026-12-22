@@ -46,7 +46,21 @@ button:focus-visible{outline:3px solid var(--redt);outline-offset:2px}
 .rads button[aria-pressed=true]{background:var(--hc);color:var(--hr);border-color:var(--hc);box-shadow:0 8px 18px -10px rgba(200,69,127,.6)}
 #xd,#sh,#hk{display:block;width:100%;height:100dvh;border:0;background:var(--bg)}
 body:not(.xd) #xd,#xd[hidden],body:not(.sh) #sh,#sh[hidden],body:not(.hk) #hk,#hk[hidden]{display:none}
-body.xd main,body.xd .rads,body.sh main,body.sh .rads,body.hk main,body.hk .rads{display:none}
+body.xd main,body.xd .rads,body.sh main,body.sh .rads,body.hk main,body.hk .rads,body.home main,body.home .rads{display:none}
+body.home .home{display:block!important}
+.home{padding-top:26px;padding-bottom:50px}
+.hh h2{margin:0;font-family:"Be Vietnam Pro",sans-serif;font-size:clamp(26px,3.6vw,34px)}.hh p{margin:4px 0 20px;color:var(--mute);font-weight:500}
+.hg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}
+.hc{display:flex;flex-direction:column;text-align:left;padding:0;border-radius:30px;overflow:hidden;border:2px solid var(--line);background:var(--card);box-shadow:0 18px 34px -26px rgba(200,69,127,.55);transition:transform .18s,box-shadow .18s,border-color .18s}
+.hc:hover{transform:translateY(-4px);box-shadow:0 26px 40px -24px rgba(200,69,127,.6);border-color:color-mix(in srgb,var(--red) 40%,var(--line))}
+.hc .ill svg{display:block;width:100%;height:auto}
+.hc .bd{padding:20px 26px 24px}
+.hc .hz{font-size:26px;color:#3a78b0}.hc.p .hz{color:#c8457f}
+.hc h3{margin:2px 0 8px;font-family:"Be Vietnam Pro",sans-serif;font-weight:800;font-size:clamp(26px,3.4vw,38px);line-height:1.1}
+.hc p{margin:0 0 14px;color:var(--mute);font-size:16px}
+.hc .pill{display:inline-block;padding:6px 16px;border-radius:999px;font-weight:700;font-size:15px;background:var(--blue);color:var(--bluet)}
+.hc.p .pill{background:#c8457f;color:#fff}
+@media(max-width:760px){.hg{grid-template-columns:1fr;gap:18px}.hc .bd{padding:16px 18px 20px}}
 @media(max-width:700px){.area{display:flex}.area button{flex:1;justify-content:center;padding:4px 8px;font-size:14px;flex-direction:column;gap:0;line-height:1.2;text-align:center}.area button .kl{font-size:16px}}
 </style>
 <header class="hdr">
@@ -55,6 +69,7 @@ body.xd main,body.xd .rads,body.sh main,body.sh .rads,body.hk main,body.hk .rads
     <div class="top"><div class="brand"><span class="seal kl" aria-hidden="true">学</span><div><h1>Góc tự học tiếng Trung</h1><p>Mỗi ngày nhớ thêm vài nét chữ</p></div></div>
     <button class="bkb" id="bkOpen">Sao lưu / Khôi phục</button></div>
     <div class="area sw" role="group" aria-label="Khu học">
+      <button data-app="home" aria-pressed="false"><span class="kl">首页</span>Trang chủ</button>
       <button data-app="bt" aria-pressed="true"><span class="kl">部首</span>Luyện viết bộ thủ</button>
       <button data-app="hk" aria-pressed="false"><span class="kl">汉字</span>HSK 1–4</button>
       <button data-app="xd" aria-pressed="false"><span class="kl">现代汉语</span>Giáo trình Xiandai</button>
@@ -63,6 +78,44 @@ body.xd main,body.xd .rads,body.sh main,body.sh .rads,body.hk main,body.hk .rads
     <div class="rads" id="rads" role="toolbar" aria-label="Chọn bộ thủ"></div>
   </div>
 </header>
+<section class="home wrap" id="home" hidden>
+  <div class="hh"><h2>Chào Julia 👋</h2><p id="homeSub">Hôm nay học gì nào?</p></div>
+  <div class="hg">
+    <button class="hc b" data-go="bt"><div class="ill"><svg viewBox="0 0 400 220" aria-hidden="true"><rect width="400" height="220" fill="#e6f1fb"/><circle cx="200" cy="112" r="92" fill="#f3f8fd"/>
+<g transform="translate(140 52)"><rect width="120" height="120" rx="20" fill="#fff" stroke="#dc8fb0" stroke-width="5"/><path d="M60 8V112M8 60H112" stroke="#f2dbe4" stroke-width="2" stroke-dasharray="6 5"/><path d="M14 14L106 106M106 14L14 106" stroke="#f2dbe4" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="60" y="88" text-anchor="middle" font-family="Noto Serif SC,serif" font-size="80" font-weight="600" fill="#c2366c">木</text></g>
+<g font-family="Noto Serif SC,serif" font-size="30" text-anchor="middle"><circle cx="62" cy="58" r="28" fill="#fff" stroke="#9ec3e6" stroke-width="4"/><text x="62" y="67" fill="#2d6fa6">氵</text>
+<circle cx="340" cy="62" r="28" fill="#fff" stroke="#9ec3e6" stroke-width="4"/><text x="340" y="71" fill="#2d6fa6">亻</text>
+<circle cx="330" cy="170" r="28" fill="#fff" stroke="#dc8fb0" stroke-width="4"/><text x="330" y="179" fill="#c2366c">口</text></g>
+<path d="M58 170q22-30 44-8t46-6" fill="none" stroke="#dc8fb0" stroke-width="6" stroke-linecap="round"/>
+<g transform="rotate(-38 280 150)"><rect x="244" y="146" width="70" height="10" rx="5" fill="#9ec3e6"/><path d="M314 146l20 5-20 5z" fill="#c2366c"/></g>
+<path d="M116 27Q118.34 37.66 129 40Q118.34 42.34 116 53Q113.66 42.34 103 40Q113.66 37.66 116 27Z" fill="#e8b84d"/><path d="M282 185Q283.98 194.02 293 196Q283.98 197.98 282 207Q280.02 197.98 271 196Q280.02 194.02 282 185Z" fill="#e8b84d"/><path d="M380 109Q381.62 116.38 389 118Q381.62 119.62 380 127Q378.38 119.62 371 118Q378.38 116.38 380 109Z" fill="#e8b84d"/></svg></div><div class="bd"><span class="kl hz">部首</span><h3>Luyện viết bộ thủ</h3><p>20 bộ thủ thường gặp: thứ tự nét, tự kiểm tra, đoạn văn, cấu tạo chữ và trò chơi.</p><span class="pill" id="hpBt">20 bộ thủ</span></div></button>
+    <button class="hc p" data-go="hk"><div class="ill"><svg viewBox="0 0 400 220" aria-hidden="true"><rect width="400" height="220" fill="#f7e4ec"/><circle cx="286" cy="118" r="96" fill="#e3eef9"/>
+<g font-family="Be Vietnam Pro,sans-serif" font-weight="800" font-size="17" text-anchor="middle">
+<rect x="196" y="150" width="44" height="40" rx="8" fill="#fff" stroke="#9ec3e6" stroke-width="3"/><text x="218" y="176" fill="#2d6fa6">1</text>
+<rect x="244" y="122" width="44" height="68" rx="8" fill="#fff" stroke="#9ec3e6" stroke-width="3"/><text x="266" y="148" fill="#2d6fa6">2</text>
+<rect x="292" y="94" width="44" height="96" rx="8" fill="#fff" stroke="#dc8fb0" stroke-width="3"/><text x="314" y="120" fill="#c2366c">3</text>
+<rect x="340" y="66" width="44" height="124" rx="8" fill="#dc8fb0"/><text x="362" y="92" fill="#fff">4</text></g>
+<g transform="rotate(-8 100 110)"><rect x="40" y="52" width="120" height="120" rx="18" fill="#fff" stroke="#9ec3e6" stroke-width="4"/></g>
+<g transform="rotate(6 110 110)"><rect x="52" y="48" width="120" height="120" rx="18" fill="#fff" stroke="#dc8fb0" stroke-width="5"/>
+<text x="112" y="134" text-anchor="middle" font-family="Noto Serif SC,serif" font-size="74" font-weight="600" fill="#c2366c">字</text></g>
+<rect x="76" y="20" width="96" height="30" rx="15" fill="#c2366c"/><text x="124" y="41" text-anchor="middle" font-family="Be Vietnam Pro,sans-serif" font-weight="800" font-size="16" fill="#fff">HSK 3.0</text>
+<circle cx="214" cy="40" r="6" fill="#9ec3e6"/><circle cx="30" cy="196" r="6" fill="#dc8fb0"/><path d="M204 84Q206.16 93.84 216 96Q206.16 98.16 204 108Q201.84 98.16 192 96Q201.84 93.84 204 84Z" fill="#e8b84d"/><path d="M366 20Q367.8 28.2 376 30Q367.8 31.8 366 40Q364.2 31.8 356 30Q364.2 28.2 366 20Z" fill="#e8b84d"/><path d="M30 31Q31.62 38.38 39 40Q31.62 41.62 30 49Q28.38 41.62 21 40Q28.38 38.38 30 31Z" fill="#e8b84d"/></svg></div><div class="bd"><span class="kl hz">汉字</span><h3>HSK 1–4</h3><p>1.199 chữ HSK 3.0 xếp theo bộ thủ và theo cấp, mỗi ngày một nhóm chữ.</p><span class="pill" id="hpHk">1.199 chữ · 3.181 từ</span></div></button>
+    <button class="hc b" data-go="xd"><div class="ill"><svg viewBox="0 0 400 220" aria-hidden="true"><rect width="400" height="220" fill="#e6f1fb"/><circle cx="120" cy="120" r="88" fill="#f3f8fd"/>
+<path d="M60 70Q120 56 196 80V196Q120 172 60 186Z" fill="#fff" stroke="#dc8fb0" stroke-width="4"/><path d="M332 70Q272 56 196 80V196Q272 172 332 186Z" fill="#fff" stroke="#9ec3e6" stroke-width="4"/>
+<path d="M60 186Q120 172 196 196Q272 172 332 186V196Q272 184 196 206Q120 184 60 196Z" fill="#dc8fb0"/>
+<g stroke-width="5" stroke-linecap="round"><path d="M84 100H164M84 122H170M84 144H150" stroke="#f2c4d6"/><path d="M228 100H306M224 122H300M232 144H290" stroke="#bfd9f0"/></g>
+<g font-family="Noto Serif SC,serif" font-size="20" text-anchor="middle"><rect x="150" y="14" width="96" height="40" rx="12" fill="#fff" stroke="#c2366c" stroke-width="3"/><text x="198" y="41" fill="#c2366c">现代汉语</text></g>
+<path d="M198 54V74" stroke="#c2366c" stroke-width="3"/><circle cx="96" cy="40" r="16" fill="#fff" stroke="#9ec3e6" stroke-width="3"/><circle cx="304" cy="40" r="16" fill="#fff" stroke="#9ec3e6" stroke-width="3"/>
+<path d="M112 42L150 34M288 42L246 34" stroke="#9ec3e6" stroke-width="3"/><path d="M358 98Q360.16 107.84 370 110Q360.16 112.16 358 122Q355.84 112.16 346 110Q355.84 107.84 358 98Z" fill="#e8b84d"/><path d="M36 118Q37.8 126.2 46 128Q37.8 129.8 36 138Q34.2 129.8 26 128Q34.2 126.2 36 118Z" fill="#e8b84d"/><path d="M272 198Q273.44 204.56 280 206Q273.44 207.44 272 214Q270.56 207.44 264 206Q270.56 204.56 272 198Z" fill="#e8b84d"/></svg></div><div class="bd"><span class="kl hz">现代汉语</span><h3>Giáo trình Xiandai</h3><p>Ôn giáo trình 现代汉语: sơ đồ tư duy, bài học, flashcard và trắc nghiệm.</p><span class="pill">Sơ đồ · Flashcard · Trắc nghiệm</span></div></button>
+    <button class="hc p" data-go="sh"><div class="ill"><svg viewBox="0 0 400 220" aria-hidden="true"><rect width="400" height="220" fill="#f7e4ec"/><circle cx="170" cy="116" r="92" fill="#e3eef9"/>
+<rect x="76" y="54" width="186" height="118" rx="18" fill="#fff" stroke="#9ec3e6" stroke-width="5"/><circle cx="169" cy="113" r="28" fill="#dc8fb0"/><path d="M160 99L184 113L160 127Z" fill="#fff"/>
+<rect x="96" y="150" width="146" height="8" rx="4" fill="#f2dbe4"/><rect x="96" y="150" width="62" height="8" rx="4" fill="#c2366c"/>
+<g fill="none" stroke-linecap="round"><path d="M290 84q16 30 0 60" stroke="#9ec3e6" stroke-width="6"/><path d="M312 70q26 44 0 88" stroke="#9ec3e6" stroke-width="6"/><path d="M334 56q36 58 0 116" stroke="#dc8fb0" stroke-width="6"/></g>
+<g transform="translate(250 12)"><rect width="110" height="44" rx="16" fill="#fff" stroke="#dc8fb0" stroke-width="4"/><path d="M28 44l-8 16 22-16" fill="#fff" stroke="#dc8fb0" stroke-width="4" stroke-linejoin="round"/><text x="55" y="31" text-anchor="middle" font-family="Noto Serif SC,serif" font-size="22" font-weight="600" fill="#c2366c">跟我说</text></g>
+<path d="M52 28Q54.16 37.84 64 40Q54.16 42.16 52 52Q49.84 42.16 40 40Q49.84 37.84 52 28Z" fill="#e8b84d"/><path d="M360 180Q361.8 188.2 370 190Q361.8 191.8 360 200Q358.2 191.8 350 190Q358.2 188.2 360 180Z" fill="#e8b84d"/><path d="M70 188Q71.44 194.56 78 196Q71.44 197.44 70 204Q68.56 197.44 62 196Q68.56 194.56 70 188Z" fill="#e8b84d"/><circle cx="226" cy="30" r="6" fill="#9ec3e6"/></svg></div><div class="bd"><span class="kl hz">跟读</span><h3>Shadowing</h3><p>Dán link YouTube, tự cắt câu, nghe rồi nhại theo và thu âm giọng mình.</p><span class="pill" id="hpSh">Luyện nói theo video</span></div></button>
+  </div>
+</section>
 <iframe id="xd" title="Ôn tập 现代汉语" hidden></iframe>
 <iframe id="hk" title="Chữ Hán HSK 1–4" hidden></iframe>
 <iframe id="sh" title="Luyện shadowing" allow="microphone; autoplay; fullscreen; encrypted-media; picture-in-picture; display-capture" allowfullscreen hidden></iframe>
@@ -481,6 +534,7 @@ dialog::backdrop{background:rgba(58,36,48,.45)}
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+if(!location.hash||location.hash==='#home')document.body.classList.add('home');
 let CT=null,D=[],S=null,cur=0,tab='today',lvV='all',lvT='all';
 const KEY='botu-luyenviet-v1';
 let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
@@ -492,7 +546,7 @@ const loadStrokes=()=>S?Promise.resolve(S):fetch('strokes.json').then(r=>r.json(
 Promise.all([fetch('data.json').then(r=>r.json()),fetch('cautao.json').then(r=>r.json())]).then(([j,c])=>{D=j;CT=c;
   $('#rads').innerHTML=D.map((r,i)=>`<button aria-pressed="false" data-i="${i}" title="${esc(r.name)}"><b class="zh">${esc(r.r)}</b><small>${esc(r.hv)}</small></button>`).join('');
   const h=location.hash.match(/^#bo-(\d+)$/);
-  if(location.hash==='#xiandai')app('xd');if(location.hash==='#shadowing')app('sh');if(location.hash==='#hsk')app('hk');
+  if(location.hash==='#xiandai')app('xd');if(location.hash==='#shadowing')app('sh');if(location.hash==='#hsk')app('hk');if(!location.hash||location.hash==='#home')app('home');
   const nn=nextNew();pick(h?Math.min(19,Math.max(0,+h[1]-1)):(nn<0?0:nn));
 });
 
@@ -502,7 +556,7 @@ function pick(i){cur=i;
   $('#bigR').textContent=r.r;
   $('#rName').textContent=r.name;
   $('#rMean').textContent=`Âm Hán Việt: ${r.hv} · Nghĩa gốc: ${r.mean}`;
-  if(!['xd','sh','hk'].some(k=>document.body.classList.contains(k))&&location.hash!=='#bo-'+(i+1))history.replaceState(null,'','#bo-'+(i+1));
+  if(!['xd','sh','hk','home'].some(k=>document.body.classList.contains(k))&&location.hash!=='#bo-'+(i+1))history.replaceState(null,'','#bo-'+(i+1));
   tq=null;render();
 }
 function stats(){const ws=D[cur].w;
@@ -520,15 +574,25 @@ function render(){if(tab==='today'&&D.length){const nn=nextNew();if(nn>=0&&nn!==
 }
 {const C=['学','字','写','汉','部','笔','画','记'],cols=['#c8457f','#3a78b0','#d97aa5','#5b9bd5'];let h='';for(let i=0;i<9;i++){const sz=34+Math.random()*30;h+=`<i style="--x:${(i*11+Math.random()*8)|0}%;--s:${sz|0}px;--c:${cols[i%4]};--t:${(11+Math.random()*8).toFixed(1)}s;--d:${(-Math.random()*16).toFixed(1)}s">${C[i%C.length]}</i>`}$('#sky').innerHTML=h}
 function app(a){const FR={xd:['xiandai.html','#xiandai'],sh:['shadowing.html','#shadowing'],hk:['hsk.html','#hsk']};
-  ['xd','sh','hk'].forEach(k=>document.body.classList.toggle(k,a===k));
+  ['xd','sh','hk','home'].forEach(k=>document.body.classList.toggle(k,a===k));
+  if(a==='home'){homeStats();if(location.hash!=='#home')history.replaceState(null,'','#home')}
   document.querySelectorAll('.sw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.app===a));
   for(const k in FR){const f=$('#'+k);if(k===a){if(!f.getAttribute('src'))f.src=FR[k][0];f.hidden=false}else f.hidden=true}
   if(FR[a]){if(location.hash!==FR[a][1])history.replaceState(null,'',FR[a][1])}
+  else if(a==='home'){}
   else if(D.length&&location.hash!=='#bo-'+(cur+1))history.replaceState(null,'','#bo-'+(cur+1))}
 $('.sw').onclick=e=>{const b=e.target.closest('button');if(b)app(b.dataset.app)};
+$('#home').onclick=e=>{const b=e.target.closest('[data-go]');if(b){app(b.dataset.go);scrollTo({top:0})}};
+document.querySelector('.brand').style.cursor='pointer';document.querySelector('.brand').onclick=()=>app('home');
+function homeStats(){try{
+  if(D.length&&typeof doneList==='function'){const d=doneList().length,ni=nextNew();$('#hpBt').textContent=ni<0?'Xong cả 20 bộ 🎉':`Đã xong ${d}/20 bộ · đang học bộ ${D[ni].r}`;
+    $('#homeSub').textContent=ni<0?'Hôm nay ôn lại vài bộ nhé!':`Hôm nay: bộ ${D[ni].r} ${D[ni].name.replace(/^Bộ\s*/,'')} đang chờ Julia.`}
+  const h=JSON.parse(localStorage.getItem('hsk14-v1')||'null');if(h){const ok=Object.values(h.st||{}).filter(x=>x.last==='ok').length;$('#hpHk').textContent=`Đã viết được ${ok}/1.199 chữ`}
+  const v=JSON.parse(localStorage.getItem('shadow-v1')||'null');if(v&&v.videos?.length){const n=v.videos.length,t=(v.log||{})[new Date().toLocaleDateString('sv')]||0;$('#hpSh').textContent=`${n} video${t?` · hôm nay ${t} lượt nhại`:''}`}
+}catch(e){}}
 $('.tabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;render()}};
 $('#rads').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(tab==='today')tab='vocab';pick(+b.dataset.i)};
-addEventListener('hashchange',()=>{if(location.hash==='#xiandai'){app('xd');return}if(location.hash==='#shadowing'){app('sh');return}if(location.hash==='#hsk'){app('hk');return}if(['xd','sh','hk'].some(k=>document.body.classList.contains(k)))app('bt');const h=location.hash.match(/^#bo-(\d+)$/);if(h&&+h[1]-1!==cur)pick(Math.min(19,+h[1]-1))});
+addEventListener('hashchange',()=>{if(location.hash==='#xiandai'){app('xd');return}if(location.hash==='#shadowing'){app('sh');return}if(location.hash==='#hsk'){app('hk');return}if(location.hash==='#home'||!location.hash){app('home');return}if(['xd','sh','hk','home'].some(k=>document.body.classList.contains(k)))app('bt');const h=location.hash.match(/^#bo-(\d+)$/);if(h&&+h[1]-1!==cur)pick(Math.min(19,+h[1]-1))});
 
 function vocab(){
   const r=D[cur];
