@@ -191,6 +191,11 @@ body.xd main,body.xd .rads,body.sh main,body.sh .rads{display:none}
 .fm .zh{font-size:32px}.fm .py{font-size:13px;color:var(--bluet)}.fm .vi{font-size:12px;color:var(--mute);text-align:center}
 .fm .rp{font-size:12px;padding:1px 8px;border-radius:999px;background:var(--pink);color:var(--redt);margin-top:2px}
 .fm button.me{background:var(--soft);border-color:var(--red)}
+.zc{border:0;background:none;padding:0 1px;font:inherit;color:inherit;cursor:pointer;border-radius:6px;line-height:inherit}
+.zc:hover{background:var(--pink);color:var(--redt)}
+.dm .zc{font-size:26px;color:var(--redt);width:34px;flex:none;text-align:center}
+.fh .zc{font-size:38px;color:var(--bluet);line-height:1}
+.vc2 span .zc{font-size:18px;color:var(--ink)}
 .var{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .vc2{border:1px solid var(--line);border-radius:16px;padding:10px 12px;background:var(--card);display:grid;gap:2px}
 .vc2.on{border-color:var(--red);background:var(--soft)}
@@ -416,7 +421,7 @@ body.xd main,body.xd .rads,body.sh main,body.sh .rads{display:none}
     <div class="fam" id="bFam"></div>
     <h3 class="sh">Một gốc nhiều dạng <small>chữ gốc biến hình khi làm bộ thủ</small></h3>
     <div class="var" id="bVar"></div>
-    <p class="hint">Bấm vào chữ trong các họ chữ để xem thứ tự nét và tập viết.</p>
+    <p class="hint">Bấm vào bất kỳ chữ Hán nào trong trang này để xem thứ tự nét và tập viết.</p>
   </section>
 
   <section class="panel" id="p-game" hidden>
@@ -519,21 +524,26 @@ function vocab(){
 const KN={ht:'Hình tượng',cs:'Chỉ sự',hy:'Hội ý',hs:'Hình thanh'};
 // ================= cấu tạo chữ =================
 let famAll=false;
+const zc=c=>`<button class="zc zh" data-c="${esc(c)}" title="Xem thứ tự nét">${esc(c)}</button>`;
+function infoOf(c){const d=CT?.dict?.[c];if(d)return{py:d[0],vi:d[1]};
+  for(const f of CT?.fam||[]){const m=f.m.find(x=>x.zh===c);if(m)return m}
+  for(const r of D){const e=(r.ex||[]).find(x=>x.zh===c)||r.w.find(x=>x.zh===c);if(e)return e}return{py:'',vi:''}}
+$('#p-build').addEventListener('click',e=>{const b=e.target.closest('.zc');if(!b)return;const i=infoOf(b.dataset.c);openW({zh:b.dataset.c,py:i.py,vi:i.vi,lv:'c'})});
 function build(){if(!CT)return;const r=D[cur].r;
   $('#bTypes').innerHTML=`<p class="six">${esc(CT.six)}</p>`+CT.types.map(t=>`<details class="tyc" open><summary><h4><span class="kb ${t.k}" style="font-size:15px;padding:3px 12px">${t.vi}</span><span class="zh">${t.zh}</span></h4></summary>
     <p class="td">${esc(t.d)}</p>
     <div class="tl">Cách nhận biết</div><ul>${t.how.map(h=>`<li>${esc(h)}</li>`).join('')}</ul>
-    <div class="tl">Ví dụ</div><div class="dm">${t.demo.map(([z,x])=>`<div><span class="zh">${z}</span><span>${esc(x)}</span></div>`).join('')}</div>
-    ${t.pos?`<div class="tl">Vị trí của bộ và thanh phù</div><div class="tp">${t.pos.map(([a,b])=>`<div><b>${a}</b><span class="zh">${b}</span></div>`).join('')}</div>`:''}
+    <div class="tl">Ví dụ</div><div class="dm">${t.demo.map(([z,x])=>`<div>${zc(z)}<span>${esc(x)}</span></div>`).join('')}</div>
+    ${t.pos?`<div class="tl">Vị trí của bộ và thanh phù</div><div class="tp">${t.pos.map(([a,b])=>`<div><b>${a}</b><span class="zh">${b.split(' · ').map(zc).join(' · ')}</span></div>`).join('')}</div>`:''}
     <p class="tn">💡 ${esc(t.note)}</p></details>`).join('')
     +`<div class="gd"><div class="tl">3 bước phân biệt nhanh</div><ol>${CT.guide.map(([q,a])=>`<li><b>${esc(q)}</b><br>${esc(a)}</li>`).join('')}</ol></div>`;
   const has=f=>f.m.some(m=>m.r===r);const mine=CT.fam.filter(has);
   if(!mine.length)famAll=true;
   $('#fFam').innerHTML=[[0,`Có bộ ${D[cur].r} (${mine.length})`],[1,`Tất cả (${CT.fam.length})`]].map(([v,t])=>`<button class="chip" data-v="${v}" aria-pressed="${!!v===famAll}" ${!v&&!mine.length?'disabled':''}>${esc(t)}</button>`).join('');
   const list=famAll?[...mine,...CT.fam.filter(f=>!has(f))]:mine;
-  $('#bFam').innerHTML=list.map(f=>`<div class="fc ${has(f)?'on':''}"><div class="fh"><span class="zh">${f.p}</span><b>${f.py}</b><small>thanh phù chỉ âm</small></div>
+  $('#bFam').innerHTML=list.map(f=>`<div class="fc ${has(f)?'on':''}"><div class="fh">${zc(f.p)}<b>${f.py}</b><small>thanh phù chỉ âm</small></div>
     <div class="fm">${f.m.map(m=>`<button data-z="${esc(m.zh)}" class="${m.r===r?'me':''}"><span class="zh">${m.zh}</span><span class="py">${m.py}</span><span class="vi">${esc(m.vi)}</span><span class="rp">${m.r} + ${f.p}</span></button>`).join('')}</div></div>`).join('');
-  $('#bVar').innerHTML=CT.var.map(v=>`<div class="vc2 ${v.b===r?'on':''}"><div class="zh">${v.g}<i>→</i><b>${v.b}</b></div><span>${v.pos} · ví dụ <span class="zh">${v.ex}</span></span></div>`).join('');
+  $('#bVar').innerHTML=CT.var.map(v=>`<div class="vc2 ${v.b===r?'on':''}"><div class="zh">${zc(v.g)}<i>→</i><b>${v.b}</b></div><span>${v.pos} · ví dụ ${zc(v.ex)}</span></div>`).join('');
 }
 $('#fFam').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){famAll=b.dataset.v==='1';build()}};
 $('#bFam').onclick=e=>{const b=e.target.closest('button[data-z]');if(!b)return;for(const f of CT.fam){const m=f.m.find(x=>x.zh===b.dataset.z);if(m){openW({zh:m.zh,py:m.py,vi:m.vi,lv:'c'});return}}};
@@ -596,7 +606,7 @@ function openW(w){
   loadStrokes().then(()=>{
     if(!window.HanziWriter){$('#dMsg').textContent='Không tải được thư viện vẽ nét.';return}
     const dark=matchMedia('(prefers-color-scheme: dark)').matches&&document.documentElement.dataset.theme!=='light'||document.documentElement.dataset.theme==='dark';
-    writers=chars.map((c,i)=>HanziWriter.create('hb'+i,c,{width:sz,height:sz,padding:8,showOutline:true,strokeColor:dark?'#f6ebf0':'#3a2430',outlineColor:dark?'#4a3a42':'#f2dbe4',radicalColor:'#d6457a',highlightColor:'#5aa0d6',drawingColor:dark?'#ff9cc0':'#d6457a',strokeAnimationSpeed:1.2,delayBetweenStrokes:180,charDataLoader:(ch,done)=>done(S[ch])}));
+    writers=chars.map((c,i)=>HanziWriter.create('hb'+i,c,{width:sz,height:sz,padding:8,showOutline:true,strokeColor:dark?'#f6ebf0':'#3a2430',outlineColor:dark?'#4a3a42':'#f2dbe4',radicalColor:'#d6457a',highlightColor:'#5aa0d6',drawingColor:dark?'#ff9cc0':'#d6457a',strokeAnimationSpeed:1.2,delayBetweenStrokes:180,charDataLoader:(ch,done)=>S[ch]?done(S[ch]):fetch(`https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0.1/${encodeURIComponent(ch)}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{S[ch]=d;done(d)}).catch(()=>{$('#dMsg').textContent=`Chưa có dữ liệu nét cho “${ch}”.`})}));
     $('#dMsg').textContent='Nét thuộc bộ thủ được tô đỏ.';
   }).catch(()=>$('#dMsg').textContent='Không tải được dữ liệu nét.');
 }
