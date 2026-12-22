@@ -166,7 +166,16 @@ body.xd main,body.xd .rads,body.sh main,body.sh .rads{display:none}
 .root{display:block;margin-top:6px;font-size:14px}.root .zh{font-size:20px;color:var(--redt)}
 .sh{font-size:20px;margin:6px 0 12px}.sh small{font-size:13px;font-weight:400;color:var(--mute);margin-left:6px}
 .panel .sh:not(:first-child){margin-top:30px}
-.ty{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.ty{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;align-items:start}
+.six{grid-column:1/-1;margin:0;color:var(--mute);font-size:15px}
+.tyc summary{list-style:none;cursor:pointer}.tyc summary::-webkit-details-marker{display:none}
+.tyc .td{margin:6px 0 10px;font-size:15px;color:var(--ink)}
+.tl{font-size:13px;font-weight:700;color:var(--redt);margin:10px 0 4px}
+.tyc ul,.gd ol{margin:0;padding-left:20px;font-size:14px}.tyc li,.gd li{margin:2px 0}
+.dm{display:grid;gap:4px}.dm div{display:flex;gap:10px;align-items:center;font-size:14px}.dm .zh{font-size:26px;color:var(--redt);width:34px;flex:none;text-align:center}
+.tp{display:grid;grid-template-columns:1fr 1fr;gap:6px}.tp div{background:var(--soft);border-radius:12px;padding:6px 10px;font-size:13px}.tp b{display:block;font-weight:600}.tp .zh{font-size:18px;color:var(--bluet)}
+.tn{margin:12px 0 0;font-size:14px;color:var(--mute);background:var(--soft);border-radius:12px;padding:8px 12px}
+.gd{grid-column:1/-1;border:2px dashed var(--line);border-radius:18px;padding:12px 18px}.gd li{margin:6px 0}
 .tyc{border:1px solid var(--line);border-radius:18px;padding:14px 16px;background:var(--card)}
 .tyc h4{margin:4px 0 2px;font-size:17px}.tyc h4 .zh{color:var(--mute);font-weight:400;margin-left:6px}
 .tyc p{margin:0 0 8px;font-size:14px;color:var(--mute)}
@@ -511,7 +520,13 @@ const KN={ht:'Hình tượng',cs:'Chỉ sự',hy:'Hội ý',hs:'Hình thanh'};
 // ================= cấu tạo chữ =================
 let famAll=false;
 function build(){if(!CT)return;const r=D[cur].r;
-  $('#bTypes').innerHTML=CT.types.map(t=>`<div class="tyc"><span class="kb ${t.k}">${t.vi}</span><h4>${t.vi}<span class="zh">${t.zh}</span></h4><p>${esc(t.d)}</p><div class="zs zh">${t.ex.join('')}</div></div>`).join('');
+  $('#bTypes').innerHTML=`<p class="six">${esc(CT.six)}</p>`+CT.types.map(t=>`<details class="tyc" open><summary><h4><span class="kb ${t.k}" style="font-size:15px;padding:3px 12px">${t.vi}</span><span class="zh">${t.zh}</span></h4></summary>
+    <p class="td">${esc(t.d)}</p>
+    <div class="tl">Cách nhận biết</div><ul>${t.how.map(h=>`<li>${esc(h)}</li>`).join('')}</ul>
+    <div class="tl">Ví dụ</div><div class="dm">${t.demo.map(([z,x])=>`<div><span class="zh">${z}</span><span>${esc(x)}</span></div>`).join('')}</div>
+    ${t.pos?`<div class="tl">Vị trí của bộ và thanh phù</div><div class="tp">${t.pos.map(([a,b])=>`<div><b>${a}</b><span class="zh">${b}</span></div>`).join('')}</div>`:''}
+    <p class="tn">💡 ${esc(t.note)}</p></details>`).join('')
+    +`<div class="gd"><div class="tl">3 bước phân biệt nhanh</div><ol>${CT.guide.map(([q,a])=>`<li><b>${esc(q)}</b><br>${esc(a)}</li>`).join('')}</ol></div>`;
   const has=f=>f.m.some(m=>m.r===r);const mine=CT.fam.filter(has);
   if(!mine.length)famAll=true;
   $('#fFam').innerHTML=[[0,`Có bộ ${D[cur].r} (${mine.length})`],[1,`Tất cả (${CT.fam.length})`]].map(([v,t])=>`<button class="chip" data-v="${v}" aria-pressed="${!!v===famAll}" ${!v&&!mine.length?'disabled':''}>${esc(t)}</button>`).join('');
