@@ -575,6 +575,7 @@ function render(){if(tab==='today'&&D.length){const nn=nextNew();if(nn>=0&&nn!==
 {const C=['学','字','写','汉','部','笔','画','记'],cols=['#c8457f','#3a78b0','#d97aa5','#5b9bd5'];let h='';for(let i=0;i<9;i++){const sz=34+Math.random()*30;h+=`<i style="--x:${(i*11+Math.random()*8)|0}%;--s:${sz|0}px;--c:${cols[i%4]};--t:${(11+Math.random()*8).toFixed(1)}s;--d:${(-Math.random()*16).toFixed(1)}s">${C[i%C.length]}</i>`}$('#sky').innerHTML=h}
 function app(a){const FR={xd:['xiandai.html','#xiandai'],sh:['shadowing.html','#shadowing'],hk:['hsk.html','#hsk']};
   ['xd','sh','hk','home'].forEach(k=>document.body.classList.toggle(k,a===k));
+  if(a==='bt'){try{const v=JSON.parse(localStorage.getItem(KEY+'-mine')||'null');if(Array.isArray(v))MW=v}catch(e){}if(D.length&&(tab==='mine'||tab==='read'))render()}
   if(a==='home'){homeStats();if(location.hash!=='#home')history.replaceState(null,'','#home')}
   document.querySelectorAll('.sw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.app===a));
   for(const k in FR){const f=$('#'+k);if(k===a){if(!f.getAttribute('src'))f.src=FR[k][0];f.hidden=false}else f.hidden=true}
