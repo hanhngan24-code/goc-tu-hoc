@@ -54,7 +54,7 @@ h2{font-family:"Be Vietnam Pro",sans-serif;font-size:clamp(24px,3.4vw,32px);line
 .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
 .tg{font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--soft);color:var(--mute)}
 .tg.l{background:var(--pink);color:var(--redt)}.tg.hs{background:var(--blue);color:var(--bluet)}
-.ana{font-size:14px;background:var(--soft);border-radius:12px;padding:6px 10px}.ana .zh{font-size:18px;color:var(--redt)}
+.ana{font-size:14px;background:var(--soft);border-radius:12px;padding:6px 10px}.ana .zh{font-size:18px;color:var(--redt)}.ana .pp{color:var(--bluet);font-weight:700}
 .wl{display:grid;gap:3px}
 .wl div{display:flex;gap:8px;align-items:baseline;font-size:14px}
 .wl .zh{font-size:18px;flex:none}.wl .py{color:var(--bluet);flex:none}.wl .vi{color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -254,7 +254,7 @@ $('.tabs').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)};
 
 // ---------- thẻ chữ ----------
 const radLab=k=>{const r=R[k]||{f:k,n:'',m:''};return `${r.f}${r.n?' '+r.n:''}`};
-function ana(c){if(c.t==='hs'&&c.s&&c.p)return `<div class="ana"><span class="zh">${esc(c.s)}</span> chỉ nghĩa + <span class="zh">${esc(c.p)}</span> chỉ âm</div>`;return ''}
+function ana(c){if(c.t==='hs'&&c.s&&c.p)return `<div class="ana"><span class="zh">${esc(c.s)}</span> chỉ nghĩa + <span class="zh">${esc(c.p)}</span>${c.pp?` <b class="pp">${esc(c.pp)}</b>`:''} chỉ âm</div>`;return ''}
 function card(c){const s=stOf(c.c);
   return `<div class="cc ${s}" data-c="${esc(c.c)}">
     <div class="ch"><button class="cz zh" data-a="stroke" title="Xem thứ tự nét">${esc(c.c)}</button>
