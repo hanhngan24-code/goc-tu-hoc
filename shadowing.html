@@ -74,6 +74,11 @@ h2{font-family:"Be Vietnam Pro","Noto Sans",sans-serif;font-size:clamp(24px,3.4v
 .ib{min-height:44px;min-width:44px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-weight:700}
 .ib.big{background:var(--red);color:#fff;border-color:var(--red);min-width:56px}
 .ib.cut{background:var(--blue);color:var(--bluet);border-color:transparent}
+.ib.auto{background:var(--pink);color:var(--redt);border-color:transparent}
+.ib.auto.on{background:var(--red);color:#fff}
+.howto{margin:0 0 10px;font-size:14px;background:var(--soft);border-radius:14px;padding:8px 12px}
+.howto summary{cursor:pointer;font-weight:600;color:var(--redt)}.howto ol{margin:8px 0 4px;padding-left:20px}
+.lvl{display:inline-block;width:80px;height:8px;border-radius:99px;background:var(--line);overflow:hidden;vertical-align:middle;margin-left:6px}.lvl i{display:block;height:100%;background:var(--red);width:0}
 .row2{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:10px;font-size:14px}
 .row2 input[type=range]{accent-color:var(--red);width:120px}
 .keys{font-size:13px;color:var(--mute);margin-top:12px;line-height:1.9}
@@ -126,7 +131,7 @@ kbd{font:600 12px ui-monospace,monospace;border:1px solid var(--line);border-bot
   <div class="lib" id="lib"></div>
   <div class="steps">
     <div><b>1 · Nghe trước</b>Xem hết một lượt, chưa cần nói. Nếu video có phụ đề cứng, bật “Che phụ đề”.</div>
-    <div><b>2 · Cắt câu</b>Cho video chạy, cứ hết một câu thì bấm <kbd>Enter</kbd>. Dán lời thoại vào để chữ tự ghép vào từng câu.</div>
+    <div><b>2 · Cắt câu</b>Bấm <b>⚡ Tự cắt câu</b> rồi nghe hết một lượt, trang tự cắt ở chỗ người nói ngừng. Hoặc tự bấm <kbd>Enter</kbd> khi hết mỗi câu.</div>
     <div><b>3 · Nghe rồi nhại</b>Mỗi câu phát xong sẽ dừng lại cho bạn nói. Giảm tốc độ xuống 0.75 lúc mới tập.</div>
     <div><b>4 · Nói cùng lúc</b>Khi đã quen, chuyển sang “Nói cùng lúc” và tự thu âm để nghe lại so với bản gốc.</div>
   </div>
@@ -158,7 +163,11 @@ kbd{font:600 12px ui-monospace,monospace;border:1px solid var(--line);border-bot
       <div class="ctl">
         <button class="ib cut" id="bStart" title="Đặt điểm bắt đầu câu ở đây ([)">⤒ Điểm đầu</button>
         <button class="ib cut" id="bCut" title="Kết thúc câu ở đây (Enter)">✂ Cắt câu ở đây</button>
+        <button class="ib auto" id="bAuto" title="Trang nghe tiếng video và tự cắt ở chỗ người nói ngừng">⚡ Tự cắt câu</button>
         <span class="hint" id="cutHint"></span>
+      </div>
+      <div class="row2" id="autoOpt">
+        <span class="hint">Tự cắt khi người nói ngừng:</span><div id="pz" style="display:flex;gap:6px;flex-wrap:wrap"></div>
       </div>
       <div class="row2">
         <label class="chip" style="display:inline-flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="cov"> Che phụ đề</label>
@@ -185,11 +194,18 @@ kbd{font:600 12px ui-monospace,monospace;border:1px solid var(--line);border-bot
         </div>
         <div id="pSegs" style="padding-top:12px">
           <div class="segs" id="segs"></div>
+          <div style="text-align:right;margin-top:8px"><button class="chip" id="bClr">Xoá hết các câu</button></div>
         </div>
         <div id="pScript" class="script" hidden style="padding-top:12px">
           <p class="hint" style="margin-top:0">Dán lời thoại tiếng Trung, mỗi câu một dòng. Khi cắt câu, dòng thứ n sẽ tự ghép vào câu thứ n.</p>
+          <details class="howto"><summary>Video có phụ đề rời? Dán bản chép lời có mốc giờ để tự cắt câu</summary>
+            <ol><li>Mở video trên YouTube (máy tính), bấm <b>…thêm</b> dưới video → <b>Hiện bản chép lời</b>.</li>
+            <li>Chọn ngôn ngữ tiếng Trung nếu có, bôi đen toàn bộ khung chép lời rồi sao chép.</li>
+            <li>Dán vào ô bên dưới, bấm <b>⚡ Tạo câu từ mốc thời gian</b>.</li></ol>
+            <p class="hint">Cũng nhận file phụ đề .srt hoặc .vtt (mở bằng Notepad rồi dán nội dung vào).</p></details>
           <textarea id="script" class="zh" placeholder="大家好，今天我们来聊一聊……"></textarea>
-          <div class="go" style="margin-top:8px"><button class="btn p" id="bFill">Ghép lời thoại vào các câu đã cắt</button></div>
+          <div class="go" style="margin-top:8px"><button class="btn" id="bTs" hidden>⚡ Tạo câu từ mốc thời gian</button><button class="btn p" id="bFill">Ghép lời thoại vào các câu đã cắt</button></div>
+          <p class="hint" id="tsHint"></p>
         </div>
       </div>
     </div>
@@ -202,7 +218,7 @@ kbd{font:600 12px ui-monospace,monospace;border:1px solid var(--line);border-bot
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='shadow-v1';
-let DB={videos:[],log:{},opt:{mode:'echo',reps:2,gap:1.3,rate:1,auto:true,cov:false,ch:16}};
+let DB={videos:[],log:{},opt:{mode:'echo',reps:2,gap:1.3,rate:1,auto:true,cov:false,ch:16,pz:.45}};
 try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v)DB={...DB,...v,opt:{...DB.opt,...(v.opt||{})}}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
 const dayKey=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -285,7 +301,7 @@ window.onYouTubeIframeAPIReady=()=>{apiReady=true;if(pending){const f=pending;pe
 function openV(i){V=DB.videos[i];sel=0;stop();
   $('#vLib').hidden=true;$('#vPlay').hidden=false;
   $('#vTitle').textContent=V.title||'Đang tải video…';$('#ytLink').href='https://www.youtube.com/watch?v='+V.id;
-  $('#script').value=V.script||'';pendStart=null;segs();opts();
+  $('#script').value=V.script||'';pendStart=null;segs();opts();pz();tsCheck();
   const mk=()=>{
     if(P){P.cueVideoById({videoId:V.id,startSeconds:V.start||0});return}
     P=new YT.Player('yt',{videoId:V.id,host:'https://www.youtube-nocookie.com',
@@ -296,9 +312,9 @@ function openV(i){V=DB.videos[i];sel=0;stop();
   scrollTo({top:0});
 }
 function title(){try{const t=P.getVideoData?.().title;if(t&&V&&!V.title){V.title=t;save()}if(V)$('#vTitle').textContent=V.title||t||'Video'}catch(e){}}
-function st(e){$('#bPlay').textContent=e.data===1?'⏸':'▶';if(e.data===1){title();try{P.setPlaybackRate(O.rate)}catch(_){}}
+function st(e){$('#bPlay').textContent=e.data===1?'⏸':'▶';if(e.data===0)autoStop();if(e.data===1){title();try{P.setPlaybackRate(O.rate)}catch(_){}}
   if(e.data===2&&run&&run.phase==='play'&&!run.self){/* người dùng tự dừng */}}
-$('#back').onclick=()=>{stop();try{P.pauseVideo()}catch(e){}$('#vPlay').hidden=true;$('#vLib').hidden=false;lib()};
+$('#back').onclick=()=>{autoStop();stop();try{P.pauseVideo()}catch(e){}$('#vPlay').hidden=true;$('#vLib').hidden=false;lib()};
 const now=()=>{try{return P.getCurrentTime()||0}catch(e){return 0}};
 const playing=()=>{try{return P.getPlayerState()===1}catch(e){return false}};
 const seek=t=>{try{P.seekTo(Math.max(0,t),true)}catch(e){}};
@@ -363,7 +379,7 @@ $('#segs').onclick=e=>{const b=e.target.closest('button[data-act]');if(!b)return
 
 // lời thoại
 $('.ptabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('.ptabs button').forEach(x=>x.setAttribute('aria-selected',x===b));$('#pSegs').hidden=b.dataset.p!=='segs';$('#pScript').hidden=b.dataset.p!=='script'};
-$('#script').oninput=e=>{V.script=e.target.value;save()};
+$('#script').oninput=e=>{V.script=e.target.value;save();tsCheck()};
 $('#bFill').onclick=()=>{const L=(V.script||'').split('\n').map(x=>x.trim()).filter(Boolean);if(!V.segs.length){alert('Hãy cắt câu trước, rồi bấm ghép.');return}
   if(V.segs.some(s=>s.t)&&!confirm('Các câu đã có chữ sẽ bị thay bằng lời thoại. Tiếp tục?'))return;
   V.segs.forEach((s,k)=>s.t=L[k]||'');save();segs();document.querySelector('.ptabs button').click()};
@@ -415,6 +431,73 @@ async function recToggle(k){
     if(O.mode==='shadow'){playOne(k,()=>{say('🎙 Đang thu… bấm 🎙 lần nữa để dừng',true)});say('🎙 Đang thu: nói cùng lúc với video',true)}
     else say('🎙 Đang thu… nói câu này rồi bấm 🎙 lần nữa để dừng',true);
   }catch(e){alert('Chưa thu âm được. Hãy cho phép trang dùng micro (biểu tượng ổ khoá cạnh thanh địa chỉ) rồi thử lại.')}}
+
+// ---------- tự cắt theo khoảng lặng ----------
+let AC=null;
+function pz(){$('#pz').innerHTML=[[.3,'Ngắt ngắn'],[.45,'Vừa'],[.7,'Ngắt dài']].map(([v,t])=>`<button class="chip" data-v="${v}" aria-pressed="${v===O.pz}">${t}</button>`).join('')}
+$('#pz').onclick=e=>{const b=e.target.closest('button');if(b){O.pz=+b.dataset.v;save();pz()}};
+function addSeg(a,b){a=+Math.max(0,a).toFixed(2);b=+b.toFixed(2);if(b-a<.6)return false;
+  if(V.segs.some(s=>a<s.b-.2&&b>s.a+.2))return false;
+  const s={a,b,t:''};V.segs.push(s);V.segs.sort((x,y)=>x.a-y.a);return true}
+async function autoStart(){if(AC){autoStop();return}
+  if(!navigator.mediaDevices?.getDisplayMedia){alert('Trình duyệt này chưa hỗ trợ tự cắt câu. Hãy dùng Chrome hoặc Edge trên máy tính.');return}
+  if(!P){return}
+  alert('Trình duyệt sẽ hỏi chia sẻ màn hình để trang nghe được tiếng của video.\n\nHãy chọn đúng THẺ (tab) này và BẬT ô "Chia sẻ cả âm thanh của thẻ". Trang chỉ đo độ to nhỏ của tiếng để tìm chỗ ngừng, không ghi âm, không lưu gì.');
+  let stream;try{stream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},preferCurrentTab:true,selfBrowserSurface:'include',systemAudio:'exclude'})}
+  catch(e){$('#cutHint').textContent='Chưa bật được tự cắt câu (đã huỷ chia sẻ).';return}
+  stream.getVideoTracks().forEach(t=>t.stop());
+  if(!stream.getAudioTracks().length){alert('Chưa có âm thanh: lần sau nhớ bật ô "Chia sẻ cả âm thanh của thẻ" nhé.');return}
+  const ctx=new AudioContext(),an=ctx.createAnalyser();an.fftSize=2048;ctx.createMediaStreamSource(stream).connect(an);
+  const buf=new Float32Array(an.fftSize),hist=[];let inS=false,segA=null,silA=null,n0=V.segs.length;
+  AC={ctx,stream,timer:setInterval(()=>{if(!playing())return;an.getFloatTimeDomainData(buf);let q=0;for(const x of buf)q+=x*x;
+    const db=10*Math.log10(q/buf.length+1e-10),t=now();hist.push(db);if(hist.length>200)hist.shift();
+    const so=[...hist].sort((a,b)=>a-b),floor=so[Math.floor(so.length*.15)],peak=so[Math.floor(so.length*.9)];
+    const thS=Math.max(floor+8,(floor+peak)/2-3),thQ=floor+Math.max(4,(peak-floor)*.3);
+    const lv=Math.max(0,Math.min(1,(db-floor)/Math.max(10,peak-floor)));$('#lvlI')&&($('#lvlI').style.width=lv*100+'%');
+    if(db>thS){silA=null;if(!inS){inS=true;if(segA==null)segA=t-.2}}
+    else if(db<thQ&&inS){if(silA==null)silA=t;
+      const need=(segA!=null&&t-segA>12)?Math.min(.25,O.pz):O.pz;
+      if(t-silA>=need){if(segA!=null&&silA-segA>=.8){if(addSeg(segA,silA+.15)){save();segs();document.querySelector('.sg:last-child')?.scrollIntoView({block:'nearest'})}}
+        inS=false;segA=null;silA=null}}
+    $('#cutHint').innerHTML=`⚡ Đang tự cắt… đã thêm ${V.segs.length-n0} câu <span class="lvl"><i id="lvlI"></i></span>`;
+  },50)};
+  stream.getAudioTracks()[0].onended=autoStop;
+  $('#bAuto').classList.add('on');$('#bAuto').textContent='■ Dừng tự cắt';
+  if(!playing())P.playVideo();
+  AC.fin=()=>{if(inS&&segA!=null&&now()-segA>=.8)addSeg(segA,now())}}
+function autoStop(){if(!AC)return;try{AC.fin()}catch(e){}clearInterval(AC.timer);AC.stream.getTracks().forEach(t=>t.stop());AC.ctx.close();AC=null;
+  $('#bAuto').classList.remove('on');$('#bAuto').textContent='⚡ Tự cắt câu';save();segs();
+  $('#cutHint').textContent=`Đã có ${V.segs.length} câu. Nghe lại vài câu, câu nào lệch thì bấm ⋯ để chỉnh mốc hoặc gộp/tách.`}
+$('#bAuto').onclick=autoStart;
+$('#bClr').onclick=()=>{if(!V.segs.length||!confirm(`Xoá cả ${V.segs.length} câu đã cắt của video này?`))return;V.segs=[];sel=0;save();segs()};
+
+// ---------- mốc thời gian từ bản chép lời ----------
+const TSL=/^\s*(?:(\d{1,2}):)?(\d{1,2}):(\d{2})(?:[.,](\d{1,3}))?\s*$/;
+const toS=m=>(+(m[1]||0))*3600+(+m[2])*60+(+m[3])+(m[4]?+('0.'+m[4]):0);
+function parseTS(txt){const L=txt.replace(/\r/g,'').split('\n').map(x=>x.trim());const out=[];
+  if(L.some(l=>l.includes('-->'))){let cur=null;for(const l of L){const m=l.match(/(\d[\d:.,]+)\s*-->\s*(\d[\d:.,]+)/);
+      if(m){const RX=/^(?:(\d+):)?(\d+):(\d+)(?:[.,](\d+))?/,a=m[1].match(RX),b=m[2].match(RX);
+        cur={a:toS(a),b:toS(b),t:''};out.push(cur)}
+      else if(cur&&l&&!/^\d+$/.test(l)&&!/^WEBVTT/.test(l))cur.t+=(cur.t?' ':'')+l.replace(/<[^>]+>/g,'')}
+    return out.filter(x=>x.t)}
+  let cur=null;
+  for(const l of L){if(!l)continue;
+    if(/^\d+\s*(giây|phút|seconds?|minutes?|秒|分钟)/i.test(l)||/^\d+\s*phút,?\s*\d+\s*giây$/i.test(l))continue;
+    const m=l.match(TSL);if(m){cur={a:toS(m),t:''};out.push(cur);continue}
+    const m2=l.match(/^(?:(\d{1,2}):)?(\d{1,2}):(\d{2})\s+(.+)$/);if(m2){cur={a:toS(m2),t:m2[4]};out.push(cur);continue}
+    if(cur)cur.t+=(cur.t?' ':'')+l}
+  return out.filter(x=>x.t)}
+function tsCheck(){const r=parseTS($('#script').value);$('#bTs').hidden=r.length<2;$('#tsHint').textContent=r.length>=2?`Tìm thấy ${r.length} dòng có mốc thời gian.`:''}
+$('#bTs').onclick=()=>{let r=parseTS($('#script').value);if(r.length<2)return;
+  if(V.segs.length&&!confirm(`Video này đã có ${V.segs.length} câu. Thay bằng các câu tạo từ bản chép lời?`))return;
+  let dur=0;try{dur=P.getDuration()||0}catch(e){}
+  r.forEach((x,i)=>{if(x.b==null)x.b=r[i+1]?r[i+1].a:(dur&&dur>x.a?Math.min(dur,x.a+8):x.a+5)});
+  const punct=r.some(x=>/[。！？!?]/.test(x.t));
+  if(punct){const m=[];let c=null;for(const x of r){if(!c)c={...x};else{c.b=x.b;c.t+=x.t}
+      if(/[。！？!?…]["”』」]?$/.test(c.t)||c.b-c.a>12){m.push(c);c=null}}if(c)m.push(c);r=m}
+  V.segs=r.map(x=>({a:+x.a.toFixed(2),b:+Math.max(x.a+.5,x.b).toFixed(2),t:x.t.replace(/\s+(?=[\u3400-\u9fff])|(?<=[\u3400-\u9fff])\s+/g,'')}));
+  V.script=V.segs.map(x=>x.t).join('\n');$('#script').value=V.script;sel=0;save();segs();
+  document.querySelector('.ptabs button').click();$('#cutHint').textContent=`Đã tạo ${V.segs.length} câu từ bản chép lời${punct?' (đã gộp theo dấu câu)':''}.`};
 
 // ---------- phím tắt ----------
 document.addEventListener('keydown',e=>{if($('#vPlay').hidden||e.ctrlKey||e.metaKey||e.altKey)return;
