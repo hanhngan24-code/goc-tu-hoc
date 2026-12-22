@@ -392,6 +392,24 @@ body.xd main,body.xd .rads,body.sh main,body.sh .rads{display:none}
 .mw .act{display:flex;gap:6px}
 .mw .act button{border:1px solid var(--line);background:var(--soft);border-radius:999px;min-height:40px;padding:6px 12px;font-size:14px}
 @media(max-width:560px){.mw{grid-template-columns:auto minmax(0,1fr)}.mw .act{grid-column:1/-1}}
+#mList{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;align-items:start}
+#mList .empty{grid-column:1/-1}
+#mList .mc{border:1px solid var(--line);border-radius:20px;background:var(--card);padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px;transition:border-color .15s,box-shadow .15s}
+#mList .mc:hover{border-color:color-mix(in srgb,var(--red) 45%,var(--line));box-shadow:0 10px 22px -18px rgba(200,69,127,.6)}
+#mList .mh{display:flex;gap:14px;align-items:center}
+#mList .mz{flex:none;min-width:68px;height:68px;padding:0 10px;border-radius:16px;background:var(--blue);display:grid;place-items:center;font-size:34px;line-height:1;color:var(--ink);border:0;cursor:pointer}
+#mList .mz:hover{color:var(--redt)}
+#mList .mt{flex:1;display:grid;gap:2px}
+#mList .mpy{color:var(--bluet);font-weight:700;font-size:18px}
+#mList .mn{font-size:12px;color:var(--mute)}
+#mList .mb{display:flex;gap:4px;align-self:flex-start}
+#mList .mb button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--soft);display:grid;place-items:center;font-size:15px;padding:0;color:var(--mute)}
+#mList .mb button:hover{color:var(--redt);border-color:var(--redt)}
+#mList input{font:inherit;font-size:15px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+#mList input:placeholder-shown{border-style:dashed}
+#mList input:focus{outline:0;border-color:var(--red);border-style:solid}
+#mList .mx{font-size:16px;line-height:1.6;color:var(--mute);background:var(--soft);border-radius:12px;padding:8px 12px;border-left:3px solid var(--pink)}
+#mList .mx b{color:var(--redt);font-weight:600}
 .ctx{font-size:15px;color:var(--mute);margin-top:6px}
 .ctx b{color:var(--redt)}
 </style>
@@ -721,17 +739,21 @@ tog('#oPy',v=>oPy=v);tog('#oVi',v=>oVi=v);tog('#oDict',v=>oDict=v);tog('#oPick',
 
 // ---- my words
 function mine(){
-  $('#mInfo').textContent=MW.length?`${MW.length} từ`:'';$('#mTest').disabled=!MW.length;
-  $('#mList').innerHTML=MW.length?MW.map((m,i)=>`<div class="mw"><span class="zh">${esc(m.zh)}</span><div><span class="py">${esc(m.py)}</span>
-    <input data-i="${i}" value="${esc(m.vi||'')}" placeholder="Thêm nghĩa…" aria-label="Nghĩa của ${esc(m.zh)}">
-    <div class="cx zh">${esc(m.ctx).split(esc(m.zh)).join(`<b style="color:var(--redt)">${esc(m.zh)}</b>`)}</div></div>
-    <div class="act"><button data-a="stroke" data-i="${i}">Xem nét</button><button data-a="del" data-i="${i}">Xóa</button></div></div>`).join('')
+  const noVi=MW.filter(m=>!m.vi).length;
+  $('#mInfo').textContent=MW.length?`${MW.length} từ${noVi?` · ${noVi} từ chưa có nghĩa`:''}`:'';$('#mTest').disabled=!MW.length;
+  $('#mList').innerHTML=MW.length?MW.map((m,i)=>`<div class="mc">
+    <div class="mh"><button class="mz zh" data-a="stroke" data-i="${i}" title="Xem thứ tự nét">${esc(m.zh)}</button>
+      <div class="mt"><span class="mpy">${esc(m.py)}</span><span class="mn">${[...m.zh].length} chữ · bấm chữ để xem nét</span></div>
+      <div class="mb"><button data-a="stroke" data-i="${i}" title="Xem thứ tự nét" aria-label="Xem nét ${esc(m.zh)}">✍</button><button data-a="del" data-i="${i}" title="Xoá khỏi sổ" aria-label="Xoá ${esc(m.zh)}">✕</button></div></div>
+    <input data-i="${i}" value="${esc(m.vi||'')}" placeholder="✎ Thêm nghĩa tiếng Việt…" aria-label="Nghĩa của ${esc(m.zh)}">
+    ${m.ctx?`<div class="mx zh">${esc(m.ctx).split(esc(m.zh)).join(`<b>${esc(m.zh)}</b>`)}</div>`:''}
+  </div>`).join('')
     :'<div class="empty">Sổ từ đang trống. Vào tab Đoạn văn, bật “Chọn từ chưa biết” rồi bấm vào chữ để lưu.</div>';
 }
-$('#mList').addEventListener('change',e=>{const el=e.target;if(el.matches('input[data-i]')){MW[+el.dataset.i].vi=el.value.trim();saveMW()}});
+$('#mList').addEventListener('change',e=>{const el=e.target;if(el.matches('input[data-i]')){MW[+el.dataset.i].vi=el.value.trim();saveMW();const n=MW.filter(m=>!m.vi).length;$('#mInfo').textContent=`${MW.length} từ${n?` · ${n} từ chưa có nghĩa`:''}`}});
 $('#mList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const m=MW[+b.dataset.i];
   if(b.dataset.a==='stroke')openW({zh:m.zh,py:m.py,vi:m.vi||''});
-  else if(b.dataset.a==='del'){MW.splice(+b.dataset.i,1);saveMW();mine()}});
+  else if(b.dataset.a==='del'){if(!confirm(`Xoá “${m.zh}” khỏi Sổ từ?`))return;MW.splice(+b.dataset.i,1);saveMW();mine()}});
 $('#mTest').onclick=()=>{if(!MW.length)return;mineOn=true;sel=new Set();nT='all';saveSel();tab='test';tq=null;render();scrollTo({top:$('.tabs').offsetTop-8,behavior:'smooth'})};
 
 // ---- wrong list
