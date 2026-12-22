@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bài khoá HSK 4 · Góc tự học</title>
+<title>Đoạn văn HSK 4 · Góc tự học</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;800&family=Noto+Sans:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
 <style>
@@ -134,29 +134,29 @@ const setMW=a=>{try{localStorage.setItem(MWK,JSON.stringify(a))}catch(e){}};
 const today=()=>new Date().toLocaleDateString('sv');
 const HZ=/[\u4e00-\u9fff]/;
 let B=null,dict=false;
-const id=(l,k)=>`${l+1}-${k+1}`;
+const id=(l,k)=>`${l+1}-${B.L[l].k[k].k}`;
 
-fetch('kewen4.json').then(r=>r.json()).then(j=>{B=j;draw()}).catch(()=>{$('#box').innerHTML='<div class="empty">Chưa tải được bài khoá. Kiểm tra mạng rồi tải lại trang.</div>';$('#sum').textContent=''});
+fetch('kewen4.json').then(r=>r.json()).then(j=>{j.L.forEach(L=>L.k=L.k.filter(T=>!T.d));B=j;if(S.k>1)S.k=0;draw()}).catch(()=>{$('#box').innerHTML='<div class="empty">Chưa tải được bài khoá. Kiểm tra mạng rồi tải lại trang.</div>';$('#sum').textContent=''});
 
 function sentText(T){return T.d?T.ls.map(l=>l.tk.map(t=>t[0]).join('')):T.ps.flat().map(s=>s.map(t=>t[0]).join(''))}
 function words(tk,MW){const mine=new Set(MW.map(m=>m.zh));
   return tk.map(([w,p])=>HZ.test(w)?`<button class="w${mine.has(w)?' mine':''}" data-w="${esc(w)}"><i>${esc(p)}</i><b>${esc(w)}</b></button>`:`<span class="w p"><i></i><b>${esc(w)}</b></span>`).join('')}
 
 function draw(){if(!B)return;
-  const L=B.L,all=L.length*5,rd=Object.values(S.pr).filter(x=>x.r).length,dc=Object.values(S.pr).filter(x=>x.c).length;
-  $('#sum').textContent=`10 bài · 50 bài khoá · đã đọc ${rd}/${all} · đã chép chính tả ${dc}/${all}`;
+  const L=B.L,ids=new Set(L.flatMap((x,i)=>x.k.map((_,k)=>id(i,k)))),pv=Object.entries(S.pr).filter(([i])=>ids.has(i)).map(e=>e[1]),all=ids.size,rd=pv.filter(x=>x.r).length,dc=pv.filter(x=>x.c).length;
+  $('#sum').textContent=`10 bài · ${all} đoạn văn · đã đọc ${rd}/${all} · đã chép chính tả ${dc}/${all}`;
   $('#sumBar').style.width=(rd/all*100)+'%';
   $('#ls').innerHTML=L.map((x,i)=>`<button class="lc" data-l="${i}" aria-pressed="${i===S.l}"><small>Bài ${x.n}</small><span class="zh">${esc(x.t)}</span><span class="vt">${esc(x.tv)}</span>
     <span class="dots">${x.k.map((_,k)=>{const o=S.pr[id(i,k)]||{};return `<i class="${o.c?'c':o.r?'r':''}"></i>`}).join('')}</span></button>`).join('');
   const Ls=L[S.l];
-  $('#ks').innerHTML=Ls.k.map((T,k)=>{const o=S.pr[id(S.l,k)]||{};return `<button class="chip${o.r||o.c?' done':''}" data-k="${k}" aria-pressed="${k===S.k}">课文 ${k+1}${T.d?' · hội thoại':' · đoạn văn'}${o.c?' ✓✓':o.r?' ✓':''}</button>`}).join('');
+  $('#ks').innerHTML=Ls.k.map((T,k)=>{const o=S.pr[id(S.l,k)]||{};return `<button class="chip${o.r||o.c?' done':''}" data-k="${k}" aria-pressed="${k===S.k}">课文 ${T.k} · đoạn văn${o.c?' ✓✓':o.r?' ✓':''}</button>`}).join('');
   const T=Ls.k[S.k],MW=getMW(),o=S.pr[id(S.l,S.k)]||{};
   $('#hint').textContent=dict?'Nhìn pinyin (hoặc bấm 🔊 để nghe), viết cả câu ra giấy, rồi bấm vào câu để hiện chữ.':'Bấm vào một từ để xem nghĩa, thứ tự nét và lưu vào Sổ từ. Bấm 🔊 cạnh câu để nghe câu đó.';
   $('#box').className=(S.py?'':'noPy ')+(S.vi?'':'noVi ')+(dict?'dict':'');
   let body;
   if(T.d)body=T.ls.map((l,j)=>`<div class="dl"><div class="sp"><b>${esc(l.sp)}</b><i>${esc(l.spp)}</i></div><div class="line zh" data-s="${j}">${words(l.tk,MW)}</div><button class="say" data-s="${j}" aria-label="Nghe câu này">🔊</button><div class="lvi">${esc(l.vi)}</div></div>`).join('');
   else{let n=0;body=T.ps.map(p=>`<div class="pp">${p.map(s=>`<div class="ps"><div class="sent"><div class="line zh" data-s="${n}">${words(s,MW)}</div><button class="say" data-s="${n++}" aria-label="Nghe câu này">🔊</button></div></div>`).join('')}</div>`).join('')+`<div class="pvi">${T.pv.map(x=>`<p>${esc(x)}</p>`).join('')}</div>`}
-  $('#box').innerHTML=`<article class="pa"><h3><span class="zh">课文 ${S.k+1}</span>${T.t?`<span class="zh" style="color:inherit">${esc(T.t)}</span>`:`Bài ${Ls.n} · ${esc(Ls.t)}`}</h3>
+  $('#box').innerHTML=`<article class="pa"><h3><span class="zh">课文 ${T.k}</span>${T.t?`<span class="zh" style="color:inherit">${esc(T.t)}</span>`:`Bài ${Ls.n} · ${esc(Ls.t)}`}</h3>
     ${T.t?`<div class="tp">${esc(T.tp)}</div><div class="tvi">${esc(T.tv)}</div>`:`<div class="tvi">${esc(Ls.tv)}</div>`}
     <div style="margin-top:8px">${body}</div>
     <div class="pnav"><button class="chip" id="pPrev">← Bài trước</button>
@@ -182,7 +182,7 @@ $('#oSay').onclick=()=>{if(!B)return;try{stop();const T=B.L[S.l].k[S.k],a=sentTe
 $('#oStop').onclick=stop;
 
 $('#box').addEventListener('click',e=>{if(!B)return;const T=B.L[S.l].k[S.k],a=sentText(T);
-  if(e.target.id==='pPrev'||e.target.id==='pNext'){const n=S.l*5+S.k+(e.target.id==='pNext'?1:-1),m=(n+50)%50;S.l=m/5|0;S.k=m%5;stop();draw();$('#box').scrollIntoView?.({behavior:'smooth',block:'start'});return}
+  if(e.target.id==='pPrev'||e.target.id==='pNext'){const N=B.L.length*2,n=S.l*2+S.k+(e.target.id==='pNext'?1:-1),m=(n+N)%N;S.l=m/2|0;S.k=m%2;stop();draw();$('#box').scrollIntoView?.({behavior:'smooth',block:'start'});return}
   if(e.target.id==='pR'||e.target.id==='pC'){const k=e.target.id==='pR'?'r':'c',i=id(S.l,S.k),o=S.pr[i]||{};o[k]=o[k]?0:today();if(!o.r&&!o.c)delete S.pr[i];else S.pr[i]=o;draw();return}
   const s=e.target.closest('.say');if(s){sayOne(a[+s.dataset.s]);return}
   const ln=e.target.closest('.line');
