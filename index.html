@@ -190,6 +190,7 @@ body.home .home{display:block!important}
 .w .zh{font-size:34px;line-height:1.2}
 .w .py{color:var(--bluet);font-weight:500}
 .w .vi{font-size:14px;color:var(--mute)}
+.w .ex{display:grid;gap:1px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}.w .ex .zh{font-size:17px;line-height:1.45}.w .ex b{color:var(--redt);font-weight:700}.w .ex .ep{font-size:13px;color:var(--bluet)}.w .ex .ev{font-size:13px;color:var(--mute)}
 .w .lv{position:absolute;top:10px;right:10px;font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mute)}
 .w .lv.n{border-color:var(--redt);color:var(--redt)}
 .w .mk{position:absolute;bottom:10px;right:12px;font-size:13px;font-weight:700}
@@ -600,8 +601,9 @@ function vocab(){
   lvF('#fV',lvV,v=>{lvV=v;vocab()});
   const ws=D[cur].w.filter(w=>lvV==='all'||w.lv===lvV);
   $('#vGrid').innerHTML=ws.map(w=>{const s=st[w.zh];const mk=s?.last==='ok'?'<span class="mk ok">✓</span>':s?.last==='bad'?'<span class="mk bad">✗</span>':'';
-    return `<button class="w" data-z="${esc(w.zh)}"><span class="lv ${w.lv}">${w.lv==='c'?'Cơ bản':'Nâng cao'}</span><span class="zh">${esc(w.zh)}</span><span class="py">${esc(w.py)}</span><span class="vi">${esc(w.vi)}</span>${mk}</button>`}).join('');
+    return `<button class="w" data-z="${esc(w.zh)}"><span class="lv ${w.lv}">${w.lv==='c'?'Cơ bản':'Nâng cao'}</span><span class="zh">${esc(w.zh)}</span><span class="py">${esc(w.py)}</span><span class="vi">${esc(w.vi)}</span>${w.ex?`<span class="ex"><span class="zh">${exHi(w.ex.zh,w.zh)}</span><span class="ep">${esc(w.ex.py)}</span><span class="ev">${esc(w.ex.vi)}</span></span>`:''}${mk}</button>`}).join('');
 }
+const exHi=(s,w)=>{const i=s.indexOf(w);return i<0?esc(s):esc(s.slice(0,i))+'<b>'+esc(w)+'</b>'+esc(s.slice(i+w.length))};
 const KN={ht:'Hình tượng',cs:'Chỉ sự',hy:'Hội ý',hs:'Hình thanh'};
 // ================= cấu tạo chữ =================
 let famAll=false;
