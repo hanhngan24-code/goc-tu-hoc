@@ -44,9 +44,9 @@ button:focus-visible{outline:3px solid var(--redt);outline-offset:2px}
 .rads button b{font-size:30px;font-weight:600}
 .rads button small{font-size:11px;font-weight:600;color:var(--mute)}
 .rads button[aria-pressed=true]{background:var(--hc);color:var(--hr);border-color:var(--hc);box-shadow:0 8px 18px -10px rgba(200,69,127,.6)}
-#xd,#sh,#hk,#kw{display:block;width:100%;height:100dvh;border:0;background:var(--bg)}
-body:not(.xd) #xd,#xd[hidden],body:not(.sh) #sh,#sh[hidden],body:not(.hk) #hk,#hk[hidden],body:not(.kw) #kw,#kw[hidden]{display:none}
-body.xd main,body.xd .rads,body.sh main,body.sh .rads,body.hk main,body.hk .rads,body.kw main,body.kw .rads,body.home main,body.home .rads{display:none}
+#xd,#sh,#hk,#kw,#ct{display:block;width:100%;height:100dvh;border:0;background:var(--bg)}
+body:not(.xd) #xd,#xd[hidden],body:not(.sh) #sh,#sh[hidden],body:not(.hk) #hk,#hk[hidden],body:not(.kw) #kw,#kw[hidden],body:not(.ct) #ct,#ct[hidden]{display:none}
+body.xd main,body.xd .rads,body.sh main,body.sh .rads,body.hk main,body.hk .rads,body.kw main,body.kw .rads,body.ct main,body.ct .rads,body.home main,body.home .rads{display:none}
 body.home .home{display:block!important}
 .home{padding-top:26px;padding-bottom:50px}
 .hh h2{margin:0;font-family:"Be Vietnam Pro",sans-serif;font-size:clamp(26px,3.6vw,34px)}.hh p{margin:4px 0 20px;color:var(--mute);font-weight:500}
@@ -74,6 +74,7 @@ body.home .home{display:block!important}
       <button data-app="home" aria-pressed="false"><span class="kl">首页</span>Trang chủ</button>
       <button data-app="bt" aria-pressed="true"><span class="kl">部首</span>Luyện viết bộ thủ</button>
       <button data-app="hk" aria-pressed="false"><span class="kl">汉字</span>HSK 1–4</button>
+      <button data-app="ct" aria-pressed="false"><span class="kl">拆字</span>Chiết tự HSK 1–9</button>
       <button data-app="kw" aria-pressed="false"><span class="kl">课文</span>Bài khoá HSK 4</button>
       <button data-app="sh" aria-pressed="false"><span class="kl">跟读</span>Shadowing</button>
     </div>
@@ -110,10 +111,12 @@ body.home .home{display:block!important}
 <g transform="translate(250 12)"><rect width="110" height="44" rx="16" fill="#fff" stroke="#dc8fb0" stroke-width="4"/><path d="M28 44l-8 16 22-16" fill="#fff" stroke="#dc8fb0" stroke-width="4" stroke-linejoin="round"/><text x="55" y="31" text-anchor="middle" font-family="Noto Serif SC,serif" font-size="22" font-weight="600" fill="#c2366c">跟我说</text></g>
 <path d="M52 28Q54.16 37.84 64 40Q54.16 42.16 52 52Q49.84 42.16 40 40Q49.84 37.84 52 28Z" fill="#e8b84d"/><path d="M360 180Q361.8 188.2 370 190Q361.8 191.8 360 200Q358.2 191.8 350 190Q358.2 188.2 360 180Z" fill="#e8b84d"/><path d="M70 188Q71.44 194.56 78 196Q71.44 197.44 70 204Q68.56 197.44 62 196Q68.56 194.56 70 188Z" fill="#e8b84d"/><circle cx="226" cy="30" r="6" fill="#9ec3e6"/></svg></div><div class="bd"><span class="kl hz">跟读</span><h3>Shadowing</h3><p>Dán link YouTube, tự cắt câu, nghe rồi nhại theo và thu âm giọng mình.</p><span class="pill" id="hpSh">Luyện nói theo video</span></div></button>
     <button class="hc b" data-go="kw"><div class="ill"><svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="220" fill="#f7e4ec"/><circle cx="200" cy="118" r="96" fill="#e3eef9"/><path d="M200 70Q160 52 96 58V178Q160 172 200 190Z" fill="#fff" stroke="#c8457f" stroke-width="4" stroke-linejoin="round"/><path d="M200 70Q240 52 304 58V178Q240 172 200 190Z" fill="#fff" stroke="#c8457f" stroke-width="4" stroke-linejoin="round"/><path d="M200 70V190" stroke="#c8457f" stroke-width="4"/><g stroke="#9ec3e6" stroke-width="5" stroke-linecap="round"><path d="M118 88H180M118 108H174M118 128H180M118 148H166"/><path d="M220 88H282M226 108H282M220 128H282M234 148H282"/></g><path d="M300 36Q302.2 45.8 312 48Q302.2 50.2 300 60Q297.8 50.2 288 48Q297.8 45.8 300 36Z" fill="#e8b84d"/><circle cx="74" cy="40" r="6" fill="#9ec3e6"/><circle cx="340" cy="190" r="6" fill="#dc8fb0"/></svg></div><div class="bd"><span class="kl hz">课文</span><h3>Bài khoá HSK 4</h3><p>40 đoạn văn bài 1–20 (quyển hạ là đoạn tự viết), có pinyin, bản dịch, nghe đọc, bấm từ để xem nghĩa và nét.</p><span class="pill" id="hpKw">20 bài · 40 đoạn văn</span></div></button>
+    <button class="hc p w" data-go="ct"><div class="ill"><svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="220" fill="#f7e4ec"/><rect x="70" y="40" width="260" height="150" rx="14" fill="#fff" stroke="#c8457f" stroke-width="4"/><path d="M70 78H330M70 116H330M70 154H330M150 40V190M250 40V190" stroke="#f0c3d4" stroke-width="3"/><rect x="250" y="78" width="80" height="38" fill="#c9f0c9"/><rect x="250" y="116" width="80" height="38" fill="#fad0dd"/><path d="M278 98l8 8 16-16" stroke="#1e7b34" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M282 128l16 16M298 128l-16 16" stroke="#b3264f" stroke-width="5" stroke-linecap="round"/><rect x="155" y="82" width="90" height="30" rx="6" fill="#fff7d6"/><rect x="155" y="120" width="90" height="30" rx="6" fill="#fff7d6"/><path d="M340 30Q342.2 39.8 352 42Q342.2 44.2 340 54Q337.8 44.2 328 42Q337.8 39.8 340 30Z" fill="#e8b84d"/></svg></div><div class="bd"><span class="kl hz">拆字</span><h3>Bảng chiết tự HSK 1–9</h3><p>10.969 từ HSK 3.0 cấp 1–9. Nhìn pinyin và nghĩa, gõ hoặc viết tay chữ Hán, trang tự chấm đúng sai, có gợi ý chiết tự.</p><span class="pill" id="hpCt">7 cấp · 10.969 từ</span></div></button>
   </div>
 </section>
 <iframe id="hk" title="Chữ Hán HSK 1–4" hidden></iframe>
 <iframe id="kw" title="Bài khoá HSK 4" hidden></iframe>
+<iframe id="ct" title="Bảng chiết tự HSK 1–9" hidden></iframe>
 <iframe id="sh" title="Luyện shadowing" allow="microphone; autoplay; fullscreen; encrypted-media; picture-in-picture; display-capture" allowfullscreen hidden></iframe>
 <style>
 #bk{max-width:min(560px,94vw)}
@@ -543,7 +546,7 @@ const loadStrokes=()=>S?Promise.resolve(S):fetch('strokes.json').then(r=>r.json(
 Promise.all([fetch('data.json').then(r=>r.json()),fetch('cautao.json').then(r=>r.json())]).then(([j,c])=>{D=j;CT=c;
   $('#rads').innerHTML=D.map((r,i)=>`<button aria-pressed="false" data-i="${i}" title="${esc(r.name)}"><b class="zh">${esc(r.r)}</b><small>${esc(r.hv)}</small></button>`).join('');
   const h=location.hash.match(/^#bo-(\d+)$/);
-  if(location.hash==='#shadowing')app('sh');if(location.hash==='#hsk')app('hk');if(location.hash==='#kewen4')app('kw');if(!location.hash||location.hash==='#home'||location.hash==='#xiandai')app('home');
+  if(location.hash==='#shadowing')app('sh');if(location.hash==='#hsk')app('hk');if(location.hash==='#kewen4')app('kw');if(location.hash==='#chiettu')app('ct');if(!location.hash||location.hash==='#home'||location.hash==='#xiandai')app('home');
   const nn=nextNew();pick(h?Math.min(19,Math.max(0,+h[1]-1)):(nn<0?0:nn));
 });
 
@@ -570,8 +573,8 @@ function render(){if(tab==='today'&&D.length){const nn=nextNew();if(nn>=0&&nn!==
   if(tab==='today')today();if(tab==='vocab')vocab();if(tab==='mine')mine();if(tab==='test')test();if(tab==='read')read();if(tab==='wrong')wrong();
 }
 {const C=['学','字','写','汉','部','笔','画','记'],cols=['#c8457f','#3a78b0','#d97aa5','#5b9bd5'];let h='';for(let i=0;i<9;i++){const sz=34+Math.random()*30;h+=`<i style="--x:${(i*11+Math.random()*8)|0}%;--s:${sz|0}px;--c:${cols[i%4]};--t:${(11+Math.random()*8).toFixed(1)}s;--d:${(-Math.random()*16).toFixed(1)}s">${C[i%C.length]}</i>`}$('#sky').innerHTML=h}
-function app(a){const FR={sh:['shadowing.html','#shadowing'],hk:['hsk.html','#hsk'],kw:['kewen4.html','#kewen4']};
-  ['xd','sh','hk','kw','home'].forEach(k=>document.body.classList.toggle(k,a===k));
+function app(a){const FR={sh:['shadowing.html','#shadowing'],hk:['hsk.html','#hsk'],kw:['kewen4.html','#kewen4'],ct:['chiettu.html','#chiettu']};
+  ['xd','sh','hk','kw','ct','home'].forEach(k=>document.body.classList.toggle(k,a===k));
   if(a==='bt'){try{const v=JSON.parse(localStorage.getItem(KEY+'-mine')||'null');if(Array.isArray(v))MW=v}catch(e){}if(D.length&&(tab==='mine'||tab==='read'))render()}
   if(a==='home'){homeStats();if(location.hash!=='#home')history.replaceState(null,'','#home')}
   document.querySelectorAll('.sw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.app===a));
@@ -591,12 +594,13 @@ function homeStats(){try{
   const h=JSON.parse(localStorage.getItem('hsk14-v1')||'null');if(h){const S=Object.values(h.st||{}),ok=S.filter(x=>x.last==='ok').length,bad=S.filter(x=>x.last==='bad').length,td=new Date().toLocaleDateString('sv'),tn=((h.days||{})[td]||[]).length,dn=Object.keys(h.days||{}).length,pr=Object.keys(h.pr||{}).length;
     $('#hpHk').textContent=`Đã viết được ${ok}/1.199 chữ`;
     $('#hpHkP').innerHTML=`<span class="bar"><i style="width:${ok/1199*100}%"></i></span><span class="st"><span><b>${ok}</b>/1.199 chữ</span><span>Hôm nay <b>${tn}</b>/${h.n||10} chữ</span><span><b>${bad}</b> chữ còn viết sai</span><span><b>${dn}</b> ngày đã học</span>${pr?`<span><b>${pr}</b> đoạn văn đã đọc</span>`:''}</span>`}
+  const cv=JSON.parse(localStorage.getItem('ct19-v1')||'null');if(cv&&cv.a){const a=Object.entries(cv.a),ok=a.filter(([z,v])=>z===v).length;if(a.length)$('#hpCt').textContent=`Đã làm ${a.length} từ · đúng ${ok}`}
   const kv=JSON.parse(localStorage.getItem('hsk4kw-v1')||'null');if(kv&&kv.pr){const r=Object.entries(kv.pr).filter(([i,x])=>x.r&&/-[45]$/.test(i)).length;if(r)$('#hpKw').textContent=`Đã đọc ${r}/40 đoạn văn`}
   const v=JSON.parse(localStorage.getItem('shadow-v1')||'null');if(v&&v.videos?.length){const n=v.videos.length,t=(v.log||{})[new Date().toLocaleDateString('sv')]||0;$('#hpSh').textContent=`${n} video${t?` · hôm nay ${t} lượt nhại`:''}`}
 }catch(e){}}
 $('.tabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;render()}};
 $('#rads').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(tab==='today')tab='vocab';pick(+b.dataset.i)};
-addEventListener('hashchange',()=>{if(location.hash==='#xiandai'){app('home');return}if(location.hash==='#shadowing'){app('sh');return}if(location.hash==='#hsk'){app('hk');return}if(location.hash==='#kewen4'){app('kw');return}if(location.hash==='#home'||!location.hash){app('home');return}if(['xd','sh','hk','kw','home'].some(k=>document.body.classList.contains(k)))app('bt');const h=location.hash.match(/^#bo-(\d+)$/);if(h&&+h[1]-1!==cur)pick(Math.min(19,+h[1]-1))});
+addEventListener('hashchange',()=>{if(location.hash==='#xiandai'){app('home');return}if(location.hash==='#shadowing'){app('sh');return}if(location.hash==='#hsk'){app('hk');return}if(location.hash==='#kewen4'){app('kw');return}if(location.hash==='#chiettu'){app('ct');return}if(location.hash==='#home'||!location.hash){app('home');return}if(['xd','sh','hk','kw','ct','home'].some(k=>document.body.classList.contains(k)))app('bt');const h=location.hash.match(/^#bo-(\d+)$/);if(h&&+h[1]-1!==cur)pick(Math.min(19,+h[1]-1))});
 
 function vocab(){
   const r=D[cur];
@@ -971,7 +975,7 @@ const tmo=setTimeout(()=>{if(!rdy.p)$('#syncNote').textContent='Chưa kết nố
 
 
 // ================= backup =================
-{const PFX=['botu-luyenviet-v1','xdhy-','shadow-','hsk14-','hsk4kw-'],LK='goctuhoc-lastbackup';
+{const PFX=['botu-luyenviet-v1','xdhy-','shadow-','hsk14-','hsk4kw-','ct19-'],LK='goctuhoc-lastbackup';
  const dump=()=>{const d={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(PFX.some(p=>k.startsWith(p)))d[k]=localStorage.getItem(k)}}catch(e){}
    return JSON.stringify({app:'goc-tu-hoc',v:1,at:new Date().toISOString(),data:d})};
  const stamp=()=>{try{localStorage.setItem(LK,new Date().toLocaleString('vi-VN'))}catch(e){};showLast()};

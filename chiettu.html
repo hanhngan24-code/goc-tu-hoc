@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bảng chiết tự HSK 1–9 · Góc tự học</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;800&family=Noto+Sans:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffafc,#161214);--ink:light-dark(#3a2430,#f6ebf0);--mute:light-dark(#7a6570,#b9a8b1);--red:#d6457a;--redt:light-dark(#c2366c,#ff9cc0);--pink:light-dark(#fbd3e0,#4a2633);--blue:light-dark(#d6ecfb,#1d3344);--bluet:light-dark(#2d6fa6,#8fc8f0);--line:light-dark(#f2dbe4,#3d2d35);--soft:light-dark(#fff0f5,#241a1f);--card:light-dark(#fff,#1d171a);--okb:light-dark(#dff5e3,#1f3a26);--okt:light-dark(#1e7b34,#8fe0a3);--bad:light-dark(#fad0dd,#4d2030);--badt:light-dark(#b3264f,#ff9cc0);--in:light-dark(#fff7d6,#2e2a1a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans",system-ui,sans-serif;overflow-x:clip}
+.zh{font-family:"Noto Serif SC","Songti SC",serif}
+.kl{font-family:"ZCOOL KuaiLe","Noto Serif SC",serif;font-weight:400}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--redt);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:1240px;margin:0 auto;padding:22px 20px 60px}
+h2{font-family:"Be Vietnam Pro",sans-serif;font-size:clamp(24px,3.4vw,32px);line-height:1.15;margin:0}
+.sub{color:var(--mute);margin:4px 0 0;max-width:820px}
+.chip{min-height:38px;padding:4px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-weight:600;font-size:14px;color:var(--mute)}
+.chip[aria-pressed=true]{background:var(--pink);border-color:var(--red);color:var(--redt)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{min-height:40px;padding:6px 16px;border-radius:999px;border:0;background:var(--red);color:#fff;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<style>
+.lvs{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin:18px 0 14px}
+.lvc{border:1.5px solid var(--line);border-radius:16px;background:var(--card);padding:8px 12px;text-align:left}
+.lvc[aria-pressed=true]{border-color:var(--red);background:var(--soft)}
+.lvc b{font-family:"Be Vietnam Pro",sans-serif;font-size:15px}.lvc small{display:block;font-size:12px;color:var(--mute)}
+.bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:5px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--red),#e98bb0)}
+.tool{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.tool input[type=search]{flex:1 1 180px;min-height:40px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);padding:4px 14px;font-size:16px}
+.stat{font-size:14px;color:var(--mute);margin:6px 0 10px}.stat b{color:var(--ink)}
+</style>
+<h2><span class="kl" style="color:var(--red)">拆字</span> Bảng chiết tự HSK 1–9</h2>
+<p class="sub">Nhìn phiên âm và nghĩa, nhớ mặt chữ rồi gõ hoặc viết tay chữ Hán vào ô vàng, trang tự chấm đúng sai. Chưa nhớ ra thì mở gợi ý chiết tự: chữ được tách thành các mảnh có nghĩa, mình tự ghép lại.</p>
+<div class="lvs" id="lvs"></div>
+<div class="tool">
+  <input type="search" id="q" placeholder="Tìm pinyin hoặc nghĩa…" aria-label="Tìm">
+  <span class="chips" id="flt"><button class="chip" data-f="all" aria-pressed="true">Tất cả</button><button class="chip" data-f="todo" aria-pressed="false">Chưa làm</button><button class="chip" data-f="bad" aria-pressed="false">Sai</button><button class="chip" data-f="ok" aria-pressed="false">Đúng</button></span>
+  <button class="chip" id="tH" aria-pressed="false">Hiện gợi ý chiết tự</button>
+  <button class="chip" id="tA" aria-pressed="false">Hiện đáp án</button>
+  <button class="chip" id="mix">Xáo trộn</button>
+  <a class="btn" href="ct/Chiet-tu-HSK-1-9.xlsx" download>⬇ Tải file Excel</a>
+</div>
+<p class="stat" id="stat"></p>
+
+<style>
+.tbl{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.tbl th{background:var(--red);color:#fff;font-size:13px;font-weight:700;padding:8px 10px;text-align:left;position:sticky;top:0;z-index:1}
+.tbl td{border-top:1px solid var(--line);padding:6px 10px;vertical-align:middle}
+.tbl .n{color:var(--mute);font-size:13px;width:52px;text-align:center}
+.tbl .py{color:var(--bluet);font-weight:600;white-space:nowrap}
+.tbl .vi{font-size:15px}
+.tbl .in input{width:100%;min-width:90px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--in);font:22px "Noto Serif SC",serif;text-align:center;padding:2px 6px}
+.tbl .ck{width:92px;text-align:center;font-weight:700;font-size:14px}
+.tbl tr.ok .ck{background:var(--okb);color:var(--okt)}.tbl tr.bad .ck{background:var(--bad);color:var(--badt)}
+.tbl tr.ok .in input{border-color:var(--okt)}.tbl tr.bad .in input{border-color:var(--badt)}
+.tbl .h{font-size:13.5px;color:var(--mute);line-height:1.45;white-space:pre-line}
+.tbl .h button{border:1.5px dashed var(--line);background:none;border-radius:999px;font-size:13px;color:var(--redt);padding:3px 12px;min-height:32px}
+.tbl .h .zh{color:var(--ink);font-size:15px}
+.tbl .an{width:110px;text-align:center}
+.tbl .an button{border:0;background:none;font:24px "Noto Serif SC",serif;color:var(--red);min-height:40px}
+.tbl .an .eye{font:13px "Noto Sans",sans-serif;color:var(--mute);border:1.5px solid var(--line);border-radius:999px;padding:2px 10px;min-height:32px}
+.pg{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:14px;flex-wrap:wrap}
+.pg button{min-width:44px;min-height:40px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-weight:600}
+.pg span{color:var(--mute);font-size:14px}
+.empty{padding:28px;text-align:center;color:var(--mute)}
+@media(max-width:720px){.tbl thead{display:none}.tbl,.tbl tbody,.tbl tr,.tbl td{display:block}.tbl tr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 12px;border-top:1px solid var(--line)}.tbl td{border:0;padding:2px 0}.tbl .n{display:none}.tbl .py{grid-column:1}.tbl .vi{grid-column:1/-1}.tbl .in{grid-column:1}.tbl .ck{grid-column:2;border-radius:10px;align-self:center;padding:6px 8px}.tbl .h{grid-column:1/-1}.tbl .an{grid-column:1/-1;text-align:left;width:auto}}
+</style>
+<table class="tbl" id="tbl"><thead><tr><th>STT</th><th>Phiên âm</th><th>Nghĩa</th><th>Viết chữ Hán</th><th>Kiểm tra</th><th>Gợi ý chiết tự</th><th>Đáp án</th></tr></thead><tbody id="tb"><tr><td colspan="7" class="empty">Đang tải từ vựng…</td></tr></tbody></table>
+<div class="pg" id="pg"></div>
+
+<style>
+.guide{margin-top:28px;border:1px solid var(--line);border-radius:20px;background:var(--card);padding:16px 20px}
+.guide h3{margin:0 0 6px;font:800 18px/1.3 "Be Vietnam Pro",sans-serif;color:var(--redt)}
+.guide p{margin:6px 0;font-size:15px}
+.foot{margin-top:20px;font-size:12px;color:var(--mute)}
+</style>
+<details class="guide"><summary><b>Phương pháp chiết tự & 3 cách luyện</b></summary>
+<h3>Chiết tự là gì?</h3>
+<p>Chiết tự (拆字) là tách chữ Hán thành các bộ phận nhỏ, hiểu nghĩa từng bộ phận rồi ghép lại để nhớ cả chữ.</p>
+<p>• <b>Hình thanh</b>: một phần chỉ nghĩa + một phần chỉ âm. <span class="zh">妈</span> = <span class="zh">女</span> (phụ nữ) + <span class="zh">马</span> (mǎ) → mā, mẹ.</p>
+<p>• <b>Hội ý</b>: ghép nghĩa các phần. <span class="zh">休</span> = <span class="zh">亻</span> (người) + <span class="zh">木</span> (cây) → người tựa gốc cây → nghỉ.</p>
+<p>• <b>Chữ đơn</b>: không tách được, nhớ theo hình (<span class="zh">人 木 口 八</span>…). Dấu “…” trong gợi ý nghĩa là còn một phần không tách rõ.</p>
+<h3>Ba cách luyện</h3>
+<p>① Gõ trên máy tính bằng bàn phím pinyin: nhanh, hợp để ôn số lượng lớn.</p>
+<p>② Viết tay trên điện thoại: chọn bàn phím 简体手写 (viết tay tiếng Trung) rồi viết vào ô vàng. Cách này luyện nhớ nét thật sự.</p>
+<p>③ Viết ra giấy: viết vào vở trước, sau đó gõ lại vào ô để trang chấm giúp. Câu nào sai thì viết lại 5 lần, vừa viết vừa đọc to các mảnh chiết tự.</p>
+</details>
+<p class="foot">Từ vựng HSK 3.0 cấp 1–9 (complete-hsk-vocabulary, MIT). Phân tích chữ: Make Me a Hanzi. Nghĩa tiếng Việt: Góc tự học và CVDICT (CC BY-SA 4.0); từ HSK 5–9 chưa soát tay, vài từ chỉ có nghĩa tiếng Anh, ghi (EN). Gợi ý chiết tự tạo tự động, có chỗ có thể chưa chuẩn theo từ nguyên.</p>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='ct19-v1',PER=50,LV=[['1','HSK 1',506],['2','HSK 2',750],['3','HSK 3',953],['4','HSK 4',972],['5','HSK 5',1059],['6','HSK 6',1123],['7','HSK 7–9',5606]];
+let S={lv:'1',a:{},f:'all',h:false,ans:false,pg:{}};
+try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v)S={...S,...v}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const DATA={},open={},shown={};let ord=null;
+const st=z=>{const a=S.a[z];return a==null||a===''?'':a===z?'ok':'bad'};
+function load(lv){return DATA[lv]?Promise.resolve(DATA[lv]):fetch('ct/'+lv+'.json').then(r=>r.json()).then(d=>DATA[lv]=d)}
+function lvs(){$('#lvs').innerHTML=LV.map(([k,t,n])=>{const d=DATA[k];let ok=0;if(d)d.forEach(w=>{if(st(w[0])==='ok')ok++});else ok=S.lc?.[k]||0;
+  return `<button class="lvc" data-lv="${k}" aria-pressed="${k===S.lv}"><b>${t}</b><small>${ok}/${n} từ đúng</small><div class="bar"><i style="width:${ok/n*100}%"></i></div></button>`}).join('')}
+const nz=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/\s+/g,' ');
+function rows(){const d=DATA[S.lv];if(!d)return[];const q=$('#q').value.trim().toLowerCase();
+  let r=d.map((w,i)=>[w,i]);if(ord&&ord.lv===S.lv)r=ord.o.map(i=>[d[i],i]);
+  return r.filter(([w])=>{const s=st(w[0]);if(S.f==='todo'&&s)return false;if(S.f==='bad'&&s!=='bad')return false;if(S.f==='ok'&&s!=='ok')return false;
+    if(!q)return true;const t=(w[1]+' '+w[2]).toLowerCase();return t.includes(q)||nz(t).includes(nz(q))})}
+function draw(){const d=DATA[S.lv];if(!d)return;const R=rows(),np=Math.max(1,Math.ceil(R.length/PER));let p=Math.min(S.pg[S.lv]||0,np-1);S.pg[S.lv]=p;
+  let ok=0,bad=0;d.forEach(w=>{const s=st(w[0]);if(s==='ok')ok++;else if(s==='bad')bad++});
+  S.lc=S.lc||{};S.lc[S.lv]=ok;
+  $('#stat').innerHTML=`Đã làm <b>${ok+bad}</b>/${d.length} · đúng <b>${ok}</b> · sai <b>${bad}</b>${ok+bad?` · tỉ lệ đúng <b>${Math.round(ok/(ok+bad)*100)}%</b>`:''} · đang hiện ${R.length} từ`;
+  const pr=R.slice(p*PER,p*PER+PER);
+  $('#tb').innerHTML=pr.length?pr.map(([w,i])=>{const z=w[0],s=st(z),hv=S.h||open[z],av=S.ans||shown[z];
+    return `<tr class="${s}" data-z="${esc(z)}"><td class="n">${i+1}</td><td class="py">${esc(w[1])}</td><td class="vi">${esc(w[2])}</td>
+    <td class="in"><input lang="zh-CN" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(S.a[z]||'')}" aria-label="Viết chữ Hán cho ${esc(w[1])}"></td>
+    <td class="ck">${s==='ok'?'✓ Đúng':s==='bad'?'✗ Sai':''}</td>
+    <td class="h">${hv?hl(w[3]):'<button class="sh">Xem gợi ý</button>'}</td>
+    <td class="an">${av||s==='bad'?`<span class="zh" style="font-size:24px;color:var(--red)">${esc(z)}</span>`:'<button class="eye">👁 Xem</button>'}</td></tr>`}).join(''):'<tr><td colspan="7" class="empty">Không có từ nào khớp bộ lọc.</td></tr>';
+  $('#pg').innerHTML=np>1?`<button data-p="${p-1}" ${p?'':'disabled'} aria-label="Trang trước">‹</button><span>Trang ${p+1}/${np}</span><button data-p="${p+1}" ${p<np-1?'':'disabled'} aria-label="Trang sau">›</button>`:'';
+  lvs();save()}
+const hl=t=>esc(t).replace(/([\u2E80-\u2FFF\u3400-\u9FFF]+)/g,'<span class="zh">$1</span>');
+function pick(lv){S.lv=lv;ord=null;$('#tb').innerHTML='<tr><td colspan="7" class="empty">Đang tải từ vựng…</td></tr>';load(lv).then(draw).catch(()=>{$('#tb').innerHTML='<tr><td colspan="7" class="empty">Chưa tải được dữ liệu, tải lại trang nhé.</td></tr>'})}
+function check(inp){const tr=inp.closest('tr'),z=tr.dataset.z,v=inp.value.trim();S.a[z]=v;if(!v)delete S.a[z];const s=st(z);
+  tr.className=s;tr.querySelector('.ck').textContent=s==='ok'?'✓ Đúng':s==='bad'?'✗ Sai':'';
+  if(s==='bad'&&!S.ans)tr.querySelector('.an').innerHTML=`<span class="zh" style="font-size:24px;color:var(--red)">${esc(z)}</span>`;
+  const d=DATA[S.lv];let ok=0,bad=0;d.forEach(w=>{const x=st(w[0]);if(x==='ok')ok++;else if(x==='bad')bad++});S.lc[S.lv]=ok;
+  $('#stat').innerHTML=$('#stat').innerHTML.replace(/Đã làm <b>\d+<\/b>\/\d+ · đúng <b>\d+<\/b> · sai <b>\d+<\/b>( · tỉ lệ đúng <b>\d+%<\/b>)?/,`Đã làm <b>${ok+bad}</b>/${d.length} · đúng <b>${ok}</b> · sai <b>${bad}</b>${ok+bad?` · tỉ lệ đúng <b>${Math.round(ok/(ok+bad)*100)}%</b>`:''}`);
+  lvs();save()}
+let composing=false;
+$('#tb').addEventListener('compositionstart',()=>composing=true);
+$('#tb').addEventListener('compositionend',e=>{composing=false});
+$('#tb').addEventListener('change',e=>{if(e.target.matches('input'))check(e.target)});
+$('#tb').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&!composing&&e.target.matches('input')){e.preventDefault();check(e.target);const ins=[...document.querySelectorAll('#tb input')],i=ins.indexOf(e.target);ins[i+1]?.focus()}});
+$('#tb').addEventListener('click',e=>{const tr=e.target.closest('tr');if(!tr)return;const z=tr.dataset.z;
+  if(e.target.closest('.sh')){open[z]=1;const w=DATA[S.lv].find(x=>x[0]===z);tr.querySelector('.h').innerHTML=hl(w[3]);return}
+  if(e.target.closest('.eye')){shown[z]=1;tr.querySelector('.an').innerHTML=`<span class="zh" style="font-size:24px;color:var(--red)">${esc(z)}</span>`}});
+$('#lvs').onclick=e=>{const b=e.target.closest('[data-lv]');if(b)pick(b.dataset.lv)};
+$('#flt').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;S.f=b.dataset.f;document.querySelectorAll('#flt .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));S.pg[S.lv]=0;draw()};
+$('#tH').onclick=()=>{S.h=!S.h;$('#tH').setAttribute('aria-pressed',S.h);draw()};
+$('#tA').onclick=()=>{S.ans=!S.ans;$('#tA').setAttribute('aria-pressed',S.ans);draw()};
+$('#mix').onclick=()=>{const d=DATA[S.lv];if(!d)return;const o=d.map((_,i)=>i);for(let i=o.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[o[i],o[j]]=[o[j],o[i]]}ord={lv:S.lv,o};S.pg[S.lv]=0;draw()};
+$('#q').addEventListener('input',()=>{S.pg[S.lv]=0;draw()});
+$('#pg').onclick=e=>{const b=e.target.closest('[data-p]');if(!b||b.disabled)return;S.pg[S.lv]=+b.dataset.p;draw();$('#tbl').scrollIntoView({block:'start'})};
+document.querySelectorAll('#flt .chip').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f===S.f));$('#tH').setAttribute('aria-pressed',S.h);$('#tA').setAttribute('aria-pressed',S.ans);
+lvs();pick(S.lv);
+}
+</script>
+</body>
+</html>
