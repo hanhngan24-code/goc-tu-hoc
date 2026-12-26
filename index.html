@@ -541,7 +541,7 @@ let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){};queueSave('r')};
 // st[word] = {ok:n, bad:n, last:'ok'|'bad'}
 
-const loadStrokes=()=>S?Promise.resolve(S):fetch('strokes.json').then(r=>r.json()).then(j=>S=j);
+const loadStrokes=()=>S?Promise.resolve(S):fetch('strokes.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>S=j).catch(()=>({}));
 
 Promise.all([fetch('data.json').then(r=>r.json()),fetch('cautao.json').then(r=>r.json())]).then(([j,c])=>{D=j;CT=c;
   $('#rads').innerHTML=D.map((r,i)=>`<button aria-pressed="false" data-i="${i}" title="${esc(r.name)}"><b class="zh">${esc(r.r)}</b><small>${esc(r.hv)}</small></button>`).join('');
@@ -700,12 +700,12 @@ function openW(w){
   const chars=[...w.zh];const sz=chars.length>2?110:150;
   $('#dHw').innerHTML=chars.map((c,i)=>`<div class="box" id="hb${i}" style="width:${sz}px;height:${sz}px;color:var(--ink)">${grid}</div>`).join('');
   $('#dlg').showModal();writers=[];
-  loadStrokes().then(()=>{
+  loadStrokes().then(SS=>{
     if(!window.HanziWriter){$('#dMsg').textContent='Không tải được thư viện vẽ nét.';return}
     const dark=matchMedia('(prefers-color-scheme: dark)').matches&&document.documentElement.dataset.theme!=='light'||document.documentElement.dataset.theme==='dark';
-    writers=chars.map((c,i)=>HanziWriter.create('hb'+i,c,{width:sz,height:sz,padding:8,showOutline:true,strokeColor:dark?'#f6ebf0':'#3a2430',outlineColor:dark?'#4a3a42':'#f2dbe4',radicalColor:'#d6457a',highlightColor:'#5aa0d6',drawingColor:dark?'#ff9cc0':'#d6457a',strokeAnimationSpeed:1.2,delayBetweenStrokes:180,charDataLoader:(ch,done)=>S[ch]?done(S[ch]):fetch(`https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0.1/${encodeURIComponent(ch)}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{S[ch]=d;done(d)}).catch(()=>{$('#dMsg').textContent=`Chưa có dữ liệu nét cho “${ch}”.`})}));
+    writers=chars.map((c,i)=>HanziWriter.create('hb'+i,c,{width:sz,height:sz,padding:8,showOutline:true,strokeColor:dark?'#f6ebf0':'#3a2430',outlineColor:dark?'#4a3a42':'#f2dbe4',radicalColor:'#d6457a',highlightColor:'#5aa0d6',drawingColor:dark?'#ff9cc0':'#d6457a',strokeAnimationSpeed:1.2,delayBetweenStrokes:180,charDataLoader:(ch,done)=>SS[ch]?done(SS[ch]):fetch(`https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0.1/${encodeURIComponent(ch)}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{SS[ch]=d;done(d)}).catch(()=>{$('#dMsg').textContent=`Chưa có dữ liệu nét cho “${ch}”.`})}));
     $('#dMsg').textContent='Nét thuộc bộ thủ được tô đỏ.';
-  }).catch(()=>$('#dMsg').textContent='Không tải được dữ liệu nét.');
+  }).catch(()=>$('#dMsg').textContent='Chưa tải được nét. Kiểm tra mạng, đóng rồi mở lại chữ này nhé.');
 }
 $('#dX').onclick=()=>$('#dlg').close();
 $('#dlg').addEventListener('click',e=>{if(e.target===$('#dlg'))$('#dlg').close()});
